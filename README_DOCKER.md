@@ -1,6 +1,26 @@
 # CareerTrack — Dockerisation
 
-Phase 2 du mini-projet Cloud Computing : faire tourner CareerTrack dans trois conteneurs Docker, en local, avec une configuration directement réutilisable sur un serveur Ubuntu (AWS EC2). Les ressources AWS, Terraform et la CI/CD ne font pas partie de cette phase.
+Navigation : [README.md](README.md) (présentation du projet) · **README_DOCKER.md** (ce guide) · [README_AWS.md](README_AWS.md) (déploiement AWS EC2 + HTTPS)
+
+Ce document décrit la phase de conteneurisation du mini-projet : faire tourner CareerTrack dans trois conteneurs Docker, en local, avec une configuration directement réutilisable sur un serveur Ubuntu. Le déploiement sur AWS EC2 et la configuration HTTPS sont décrits dans [README_AWS.md](README_AWS.md).
+
+**État de cette phase** : terminée et validée sur le PC de développement (Windows, Docker Desktop, Docker Engine 29.5.2, Compose v5.1.3) :
+
+- les 3 conteneurs sont `healthy` ;
+- l'application est accessible via Nginx ;
+- `86 passed` dans le conteneur de tests ;
+- les données persistent après `down` / `up`.
+
+Ce travail a été fusionné dans `main` (Pull Request #1).
+
+### Configurations Docker du dépôt
+
+| Fichier | Usage | Nginx | Ports publiés |
+|---|---|---|---|
+| `docker-compose.yml` | Développement et tests en local (HTTP) | `nginx/default.conf` | `${HTTP_PORT:-8080}:80` |
+| `docker-compose.aws.yml` | Production sur AWS EC2 (HTTPS), voir [README_AWS.md](README_AWS.md) | `nginx/aws.conf` + `/etc/letsencrypt:ro` | `${HTTP_PORT:-8080}:80` et `443:443` |
+
+`docker-compose.aws.yml` est un fichier Compose **complet et indépendant**, pas un override. Les services `db`, `app` et `tests` y sont identiques à ceux de `docker-compose.yml`. Toute modification de ces services doit donc être reportée dans les deux fichiers.
 
 ---
 
@@ -8,7 +28,7 @@ Phase 2 du mini-projet Cloud Computing : faire tourner CareerTrack dans trois co
 
 ```mermaid
 flowchart LR
-    U["Navigateur<br/>http://localhost:8080"] -->|HTTP :8080 → :80| N
+    U["Navigateur<br/>http://localhost:8080"] -->|"HTTP :8080 → :80"| N
 
     subgraph host["Machine hôte (Docker Desktop / EC2)"]
       subgraph front["réseau careertrack_frontend"]
@@ -21,8 +41,8 @@ flowchart LR
       V[("volume<br/>careertrack_mysql_data")]
     end
 
-    N -->|proxy_pass http://app:8000| A
-    A -->|mysql+pymysql://…@db:3306| D
+    N -->|"proxy_pass http://app:8000"| A
+    A -->|"mysql+pymysql://…@db:3306"| D
     D --- V
 ```
 
@@ -336,7 +356,9 @@ docker compose logs -f app
 | Fichiers statiques en 404 | Docker Desktop doit pouvoir accéder au dossier du projet (Settings → Resources → File sharing). Lancez `docker compose` depuis la racine du projet |
 | `Error response from daemon: ... docker_engine` | Docker Desktop n'est pas démarré, ou WSL2 est arrêté : lancez Docker Desktop et attendez « Engine running » |
 
-## 12. Git : enregistrer la phase sur `feature/docker`
+## 12. Git : enregistrement de la phase sur `feature/docker`
+
+Commandes utilisées pour enregistrer cette phase. La branche a ensuite été fusionnée dans `main` via la Pull Request #1 (commit de fusion `30ac7d7`).
 
 ```powershell
 git checkout -b feature/docker
@@ -355,3 +377,20 @@ Si le dépôt contenait déjà des scripts avec des fins de ligne CRLF, normalis
 git add --renormalize .
 git commit -m "chore: normalisation des fins de ligne (LF)"
 ```
+
+> Lors du commit sous Windows, Git affiche des avertissements « LF will be replaced by CRLF » pour les fichiers Python et Markdown. Ils sont sans conséquence. Les fichiers sensibles aux fins de ligne (`*.sh`, `Dockerfile`, `*.conf`, `docker-compose.yml`) n'apparaissent pas dans ces avertissements : ils sont protégés en LF par `.gitattributes`.
+
+---
+
+## 13. Résultats obtenus en local
+
+| Vérification (PC Windows, Docker Desktop) | Résultat |
+|---|---|
+| `docker compose build` | Image `careertrack-app:latest` construite |
+| `docker compose up -d` puis `docker compose ps` | `careertrack-db`, `careertrack-app` et `careertrack-nginx` **healthy** |
+| Port 8080 déjà occupé sur le PC | Résolu avec `HTTP_PORT=9090` dans le fichier `.env` local → http://localhost:9090 |
+| `docker compose --profile test run --rm --build tests` | **86 passed** (72,6 s), sur la base `careertrack_test` |
+| Persistance (`down` puis `up`, entreprise « Test Persistance ») | Données conservées (11 entreprises en base) |
+| `git push -u origin feature/docker` | Commit `85fdcef`, 15 fichiers |
+
+Pour la suite (instance EC2, Security Group, certificat Let's Encrypt, redirection HTTPS), voir **[README_AWS.md](README_AWS.md)**.
