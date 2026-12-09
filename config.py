@@ -53,19 +53,44 @@ class DevelopmentConfig(Config):
     )
 
 
+def _env_flag(name: str, default: bool = False) -> bool:
+    return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
+class ProductionConfig(Config):
+    """Container / server deployment (Gunicorn behind Nginx). Debug is always off."""
+
+    DEBUG = False
+    TESTING = False
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or build_mysql_uri(
+        os.environ.get("MYSQL_DATABASE", "careertrack")
+    )
+    # Trust X-Forwarded-* headers set by the Nginx reverse proxy (one hop only)
+    PROXY_FIX_HOPS = int(os.environ.get("PROXY_FIX_HOPS", 1))
+    # Enable once the site is served over HTTPS (e.g. on AWS behind a TLS endpoint)
+    SESSION_COOKIE_SECURE = _env_flag("SESSION_COOKIE_SECURE")
+    REMEMBER_COOKIE_SECURE = _env_flag("SESSION_COOKIE_SECURE")
+    PREFERRED_URL_SCHEME = "https" if _env_flag("SESSION_COOKIE_SECURE") else "http"
+
+
 class TestingConfig(Config):
     """Automated tests: always a database separate from the main one.
 
     By default an in-memory SQLite database is used so that tests can run
-    without touching MySQL. Set TEST_DATABASE_URL (for instance
-    ``mysql+pymysql://user:pwd@localhost/careertrack_test?charset=utf8mb4``)
-    to run the suite against a dedicated MySQL test database.
+    without touching MySQL. To run the suite against a dedicated MySQL test
+    database, either set TEST_DATABASE_URL (full SQLAlchemy URL) or set
+    MYSQL_TEST_DATABASE (the URL is then built from the MYSQL_* variables,
+    which is what the Docker test service does).
     """
 
     TESTING = True
     DEBUG = False
     SECRET_KEY = os.environ.get("TEST_SECRET_KEY", "test-only-secret-key")
-    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL", "sqlite:///:memory:")
+    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL") or (
+        build_mysql_uri(os.environ["MYSQL_TEST_DATABASE"])
+        if os.environ.get("MYSQL_TEST_DATABASE")
+        else "sqlite:///:memory:"
+    )
     SQLALCHEMY_ENGINE_OPTIONS = {}
     WTF_CSRF_ENABLED = False
     LOGIN_MAX_ATTEMPTS = 5
@@ -75,5 +100,6 @@ class TestingConfig(Config):
 config_by_name = {
     "development": DevelopmentConfig,
     "testing": TestingConfig,
+    "production": ProductionConfig,
     "default": DevelopmentConfig,
 }

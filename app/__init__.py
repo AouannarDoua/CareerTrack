@@ -5,6 +5,7 @@ from flask import Flask, jsonify, render_template, request
 from flask_wtf.csrf import CSRFError
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import config_by_name
 
@@ -31,6 +32,12 @@ def create_app(config_name: str = None) -> Flask:
         raise RuntimeError(
             "SECRET_KEY est manquante. Copiez .env.example vers .env et renseignez une clé secrète."
         )
+
+    if app.config.get("PROXY_FIX_HOPS"):
+        # Behind Nginx: use X-Forwarded-For/Proto/Host so that request.remote_addr
+        # (login rate limiting), url_for(..., _external=True) and redirects are correct.
+        hops = app.config["PROXY_FIX_HOPS"]
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops)
 
     db.init_app(app)
     migrate.init_app(app, db)
