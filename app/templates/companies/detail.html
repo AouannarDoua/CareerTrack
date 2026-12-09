@@ -1,0 +1,128 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import company_logo, status_badge, delete_form %}
+{% block title %}{{ company.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="detail-hero">
+    {{ company_logo(company, 'lg') }}
+    <div>
+      <a href="{{ url_for('companies.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Entreprises</a>
+      <h2 class="mt-1">{{ company.name }}</h2>
+      <p class="d-flex flex-wrap gap-2 mt-2">
+        {% if company.sector %}<span class="chip"><i class="bi bi-tag"></i> {{ company.sector }}</span>{% endif %}
+        {% if company.city or company.country %}<span class="chip"><i class="bi bi-geo-alt"></i> {{ [company.city, company.country]|select|join(', ') }}</span>{% endif %}
+      </p>
+    </div>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <a href="{{ url_for('applications.create', company_id=company.id) }}" class="btn btn-light"><i class="bi bi-file-earmark-plus"></i> Candidature</a>
+    <a href="{{ url_for('contacts.create', company_id=company.id) }}" class="btn btn-light"><i class="bi bi-person-plus"></i> Contact</a>
+    <a href="{{ url_for('companies.edit', company_id=company.id) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    {% if applications or contacts %}
+      <button type="button" class="btn btn-soft-danger" disabled title="Supprimez ou réaffectez d'abord les candidatures et contacts liés"><i class="bi bi-lock"></i> Supprimer</button>
+    {% else %}
+      {{ delete_form(url_for('companies.delete', company_id=company.id), 'Supprimer définitivement l\'entreprise « ' ~ company.name ~ ' » ?') }}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="mini-stat"><div class="value">{{ applications|length }}</div><div class="label">Candidatures</div></div></div>
+  <div class="col-6 col-md-3"><div class="mini-stat"><div class="value">{{ contacts|length }}</div><div class="label">Contacts</div></div></div>
+  <div class="col-6 col-md-3"><div class="mini-stat"><div class="value">{{ applications|selectattr('status', 'in', ['interview', 'technical_test'])|list|length }}</div><div class="label">Entretiens / tests en cours</div></div></div>
+  <div class="col-6 col-md-3"><div class="mini-stat"><div class="value">{{ applications|selectattr('status', 'equalto', 'accepted')|list|length }}</div><div class="label">Acceptées</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Historique des candidatures</h5><a href="{{ url_for('applications.index', company_id=company.id) }}" class="small">Voir dans la liste</a></div>
+      {% if applications %}
+      <div class="ct-table-wrap">
+        <table class="ct-table ct-table-responsive-cards">
+          <thead><tr><th>Poste</th><th>Contrat</th><th>Candidature</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for a in applications %}
+            <tr data-href="{{ url_for('applications.detail', application_id=a.id) }}">
+              <td class="td-main"><a href="{{ url_for('applications.detail', application_id=a.id) }}" class="cell-title">{{ a.job_title }}</a><div class="cell-sub">{{ a.domain_label }}</div></td>
+              <td data-label="Contrat">{{ a.contract_label }}</td>
+              <td data-label="Candidature">{{ a.application_date|date_fr }}</td>
+              <td data-label="Statut">{{ status_badge(a.status) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-inline"><i class="bi bi-briefcase"></i>Aucune candidature pour cette entreprise.
+        <div class="mt-2"><a href="{{ url_for('applications.create', company_id=company.id) }}" class="btn btn-sm btn-soft-primary"><i class="bi bi-plus-lg"></i> Ajouter</a></div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Contacts associés</h5><a href="{{ url_for('contacts.create', company_id=company.id) }}" class="small">Ajouter</a></div>
+      {% if contacts %}
+      <ul class="list-widget">
+        {% for c in contacts %}
+        <li>
+          <span class="avatar">{{ c.initials }}</span>
+          <div class="lw-main">
+            <a href="{{ url_for('contacts.detail', contact_id=c.id) }}" class="lw-title">{{ c.full_name }}</a>
+            <span class="lw-sub">{{ c.position or 'Poste non renseigné' }}{% if c.email %} · {{ c.email }}{% endif %}</span>
+          </div>
+          {% if c.linkedin_url %}<a href="{{ c.linkedin_url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-light btn-icon" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-inline"><i class="bi bi-person"></i>Aucun contact enregistré.</div>
+      {% endif %}
+    </div>
+
+    {% if company.description or company.notes %}
+    <div class="ct-card">
+      <div class="ct-card-body">
+        {% if company.description %}<h6>Description</h6><div class="prose mb-3">{{ company.description }}</div>{% endif %}
+        {% if company.notes %}<h6>Notes personnelles</h6><div class="prose">{{ company.notes }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Statistiques par statut</h5></div>
+      <div class="ct-card-body">
+        {% if breakdown %}
+          {% set total = applications|length %}
+          {% for row in breakdown %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1"><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>
+            <div class="progress" style="height:8px" role="progressbar" aria-valuenow="{{ row.count }}" aria-valuemin="0" aria-valuemax="{{ total }}">
+              <div class="progress-bar" style="width: {{ (row.count / total * 100)|round(1) }}%; background: {{ row.color }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-secondary small mb-0">Aucune donnée.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-card-header"><h5>Coordonnées</h5></div>
+      <div class="ct-card-body">
+        <dl class="detail-list" style="grid-template-columns:1fr">
+          <div><dt>Adresse</dt><dd>{{ company.address or '—' }}</dd></div>
+          <div><dt>Site Web</dt><dd>{% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener noreferrer nofollow">{{ company.website }}</a>{% else %}—{% endif %}</dd></div>
+          <div><dt>LinkedIn</dt><dd>{% if company.linkedin_url %}<a href="{{ company.linkedin_url }}" target="_blank" rel="noopener noreferrer nofollow">Page LinkedIn <i class="bi bi-box-arrow-up-right"></i></a>{% else %}—{% endif %}</dd></div>
+          <div><dt>E-mail</dt><dd>{% if company.email %}<a href="mailto:{{ company.email }}">{{ company.email }}</a>{% else %}—{% endif %}</dd></div>
+          <div><dt>Téléphone</dt><dd>{{ company.phone or '—' }}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

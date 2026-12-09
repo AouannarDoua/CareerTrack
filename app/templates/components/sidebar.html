@@ -1,0 +1,53 @@
+{% set endpoint = request.endpoint or '' %}
+{% macro nav_link(target, icon, label, active_prefixes, extra='') -%}
+  {% set ns = namespace(active=false) %}
+  {% for prefix in active_prefixes %}{% if endpoint == prefix or endpoint.startswith(prefix ~ '.') %}{% set ns.active = true %}{% endif %}{% endfor %}
+  <a href="{{ url_for(target) }}" class="sidebar-link {{ 'active' if ns.active }}" {% if ns.active %}aria-current="page"{% endif %} title="{{ label }}" data-bs-placement="right">
+    <i class="bi {{ icon }}"></i><span class="sidebar-text">{{ label }}</span>{{ extra }}
+  </a>
+{%- endmacro %}
+
+<aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+  <div class="sidebar-header">
+    <a href="{{ url_for('dashboard.index') }}" class="ct-logo">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+      <span class="ct-logo-text">Career<span>Track</span></span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section small-caps">Général</div>
+    {{ nav_link('dashboard.index', 'bi-grid-1x2', 'Dashboard', ['dashboard']) }}
+    {% set is_kanban = endpoint == 'applications.kanban' %}
+    <a href="{{ url_for('applications.index') }}" class="sidebar-link {{ 'active' if endpoint.startswith('applications.') and not is_kanban }}" title="Mes candidatures">
+      <i class="bi bi-briefcase"></i><span class="sidebar-text">Mes candidatures</span>
+    </a>
+    <a href="{{ url_for('applications.kanban') }}" class="sidebar-link {{ 'active' if is_kanban }}" title="Vue Kanban">
+      <i class="bi bi-kanban"></i><span class="sidebar-text">Vue Kanban</span>
+    </a>
+
+    <div class="sidebar-section small-caps">Réseau</div>
+    {{ nav_link('companies.index', 'bi-buildings', 'Entreprises', ['companies']) }}
+    {{ nav_link('contacts.index', 'bi-person-lines-fill', 'Contacts', ['contacts']) }}
+
+    <div class="sidebar-section small-caps">Organisation</div>
+    {{ nav_link('calendar.index', 'bi-calendar3', 'Calendrier', ['calendar']) }}
+    <a href="{{ url_for('reminders.index') }}" class="sidebar-link {{ 'active' if endpoint.startswith('reminders.') }}" title="Relances">
+      <i class="bi bi-bell"></i><span class="sidebar-text">Relances</span>
+      <span class="sidebar-badge d-none" data-notif-sidebar-count></span>
+    </a>
+    {{ nav_link('analytics.index', 'bi-bar-chart-line', 'Statistiques', ['analytics']) }}
+
+    <div class="sidebar-section small-caps">Compte</div>
+    {{ nav_link('profile.index', 'bi-gear', 'Paramètres', ['profile']) }}
+  </nav>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="sidebar-link" title="Déconnexion">
+        <i class="bi bi-box-arrow-left"></i><span class="sidebar-text">Déconnexion</span>
+      </button>
+    </form>
+  </div>
+</aside>

@@ -1,0 +1,71 @@
+{# Reusable form helpers #}
+{% macro field(f, col="col-12", placeholder="", help=None, icon=None) -%}
+<div class="{{ col }}">
+  {% if f.type == "BooleanField" %}
+    <div class="form-check form-switch mt-2">
+      {{ f(class_="form-check-input" ~ (" is-invalid" if f.errors else ""), role="switch", **kwargs) }}
+      <label class="form-check-label" for="{{ f.id }}">{{ f.label.text }}</label>
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ f.id }}">
+      {{ f.label.text }}{% if f.flags.required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    {% set css = "form-select" if f.type == "SelectField" else "form-control" %}
+    {% if icon %}<div class="input-icon"><i class="bi {{ icon }}"></i>{% endif %}
+    {{ f(class_=css ~ (" is-invalid" if f.errors else ""), placeholder=placeholder, **kwargs) }}
+    {% for error in f.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    {% if icon %}</div>{% endif %}
+  {% endif %}
+  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro password_field(f, placeholder="", autocomplete="current-password", strength=false) -%}
+<div class="mb-3">
+  <label class="form-label" for="{{ f.id }}">{{ f.label.text }}</label>
+  <div class="input-icon position-relative">
+    <i class="bi bi-lock"></i>
+    {{ f(class_="form-control pe-5" ~ (" is-invalid" if f.errors else ""), placeholder=placeholder, autocomplete=autocomplete, **({"data-strength": "true"} if strength else {})) }}
+    <button type="button" class="password-toggle" data-password-toggle="{{ f.id }}" aria-label="Afficher le mot de passe">
+      <i class="bi bi-eye"></i>
+    </button>
+  </div>
+  {% if strength %}<div class="password-strength" aria-hidden="true"><span data-strength-bar></span></div>{% endif %}
+  {% for error in f.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro empty_state(image, title, text, action_url=None, action_label=None, icon="bi-plus-lg") -%}
+<div class="empty-state">
+  <img src="{{ url_for('static', filename='images/illustrations/' ~ image) }}" alt="">
+  <h5>{{ title }}</h5>
+  <p>{{ text }}</p>
+  {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary"><i class="bi {{ icon }}"></i> {{ action_label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro status_badge(key) -%}
+<span class="status-badge" style="--badge-color: {{ C.STATUS_COLORS.get(key, '#64748B') }}">{{ C.APPLICATION_STATUSES.get(key, key) }}</span>
+{%- endmacro %}
+
+{% macro priority_badge(key) -%}
+<span class="priority-badge priority-{{ key }}">
+  <i class="bi {{ 'bi-chevron-double-up' if key == 'high' else ('bi-chevron-up' if key == 'medium' else 'bi-chevron-down') }}"></i>
+  {{ C.PRIORITIES.get(key, key) }}
+</span>
+{%- endmacro %}
+
+{% macro company_logo(company, size="") -%}
+<span class="company-logo {{ size }}">
+  {% if company.logo_url %}
+    <img src="{{ company.logo_url }}" alt="{{ company.name }}" loading="lazy" referrerpolicy="no-referrer" data-logo-fallback="{{ company.initials }}">
+  {% else %}{{ company.initials }}{% endif %}
+</span>
+{%- endmacro %}
+
+{% macro delete_form(action, message, label="Supprimer", css="btn btn-soft-danger", icon="bi-trash3", title="Confirmer la suppression") -%}
+<form method="post" action="{{ action }}" class="d-inline" data-confirm="{{ message }}" data-confirm-title="{{ title }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="{{ css }}" title="{{ label }}"><i class="bi {{ icon }}"></i>{% if label %} <span>{{ label }}</span>{% endif %}</button>
+</form>
+{%- endmacro %}

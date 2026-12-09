@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{# Layout of every private page: collapsible sidebar + top navbar #}
+{% block body %}
+<div class="app-shell">
+  {% include "components/sidebar.html" %}
+  <div class="sidebar-backdrop" data-sidebar-close></div>
+
+  <div class="main-wrapper">
+    {% set topbar_title = self.title() %}
+    {% include "components/navbar.html" %}
+    <main class="page-content" id="main-content">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="app-footer d-flex flex-wrap justify-content-between gap-2">
+      <span>© {{ current_year }} CareerTrack — Your career, organized.</span>
+      <span>Données privées, stockées dans votre base MySQL locale.</span>
+    </footer>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+{% block page_scripts %}{% endblock %}
+{% endblock %}

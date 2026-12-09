@@ -1,0 +1,42 @@
+<footer class="landing-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a href="{{ url_for('main.landing') }}" class="ct-logo mb-3">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+          <span class="ct-logo-text">Career<span>Track</span></span>
+        </a>
+        <p class="text-secondary mt-3 mb-0" style="max-width:320px">
+          Your career, organized. La plateforme qui centralise vos candidatures de stages PFE et d'emplois.
+        </p>
+      </div>
+      <div class="col-6 col-lg-2 offset-lg-2">
+        <h6>Produit</h6>
+        <ul>
+          <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+          <li><a href="#apercu">Aperçu</a></li>
+          <li><a href="#comment">Comment ça marche</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Compte</h6>
+        <ul>
+          <li><a href="{{ url_for('auth.register') }}">Créer un compte</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Se connecter</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Modules</h6>
+        <ul>
+          <li><span class="text-secondary">Kanban</span></li>
+          <li><span class="text-secondary">Calendrier</span></li>
+          <li><span class="text-secondary">Statistiques</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>© {{ current_year }} CareerTrack. Tous droits réservés.</span>
+      <span>Conçu pour les étudiants et jeunes diplômés.</span>
+    </div>
+  </div>
+</footer>

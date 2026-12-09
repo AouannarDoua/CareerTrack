@@ -1,0 +1,107 @@
+{% extends "layouts/app.html" %}
+{% block title %}Calendrier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Calendrier</h2>
+    <p>Entretiens, tests techniques, dates limites, relances et rappels. Cliquez sur un jour pour ajouter un rappel.</p>
+  </div>
+  <div class="page-actions d-flex gap-2">
+    <button type="button" class="btn btn-primary" data-open-reminder><i class="bi bi-plus-lg"></i> Ajouter un rappel</button>
+  </div>
+</div>
+
+<div class="ct-card">
+  <div class="ct-card-header">
+    <div class="calendar-legend">
+      {% for item in legend %}<span><span class="type-dot" style="background: {{ item.color }}"></span>{{ item.label }}</span>{% endfor %}
+    </div>
+  </div>
+  <div class="ct-card-body">
+    <div id="calendar"
+         data-events-url="{{ url_for('api.calendar_events') }}"
+         data-complete-url="{{ url_for('api.complete_reminder', reminder_id=0) }}"></div>
+  </div>
+</div>
+
+{# Event details #}
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-2 min-w-0">
+          <span class="type-dot" data-ev-color style="width:12px;height:12px"></span>
+          <h5 class="modal-title text-truncate" id="eventModalTitle" data-ev-title></h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="detail-list" style="grid-template-columns:1fr 1fr">
+          <div><dt>Type</dt><dd data-ev-type></dd></div>
+          <div><dt>Date</dt><dd data-ev-date></dd></div>
+          <div data-row><dt>Entreprise</dt><dd data-ev-company></dd></div>
+          <div data-row><dt>Poste</dt><dd data-ev-job></dd></div>
+          <div data-row><dt>Statut</dt><dd data-ev-status></dd></div>
+          <div data-row style="grid-column:1/-1"><dt>Description</dt><dd class="prose" data-ev-description></dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-ev-toggle><i class="bi bi-check2-circle"></i> <span>Marquer comme terminé</span></button>
+        <a href="#" class="btn btn-primary" data-ev-link><i class="bi bi-box-arrow-up-right"></i> <span>Voir</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Add reminder from the calendar #}
+<div class="modal fade" id="reminderModal" tabindex="-1" aria-labelledby="reminderModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="calendarReminderForm" data-url="{{ url_for('api.create_reminder') }}" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="reminderModalTitle"><i class="bi bi-alarm text-primary me-2"></i>Nouveau rappel</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="cal-title">Titre <span class="text-danger">*</span></label>
+            {{ form.title(class_="form-control", id="cal-title", required=true, maxlength=200, placeholder="Ex. Préparer l'entretien") }}
+            <div class="invalid-feedback" data-error-for="title">Le titre est obligatoire.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="cal-type">Type</label>
+            {{ form.reminder_type(class_="form-select", id="cal-type") }}
+            <div class="invalid-feedback" data-error-for="reminder_type"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="cal-date">Date et heure <span class="text-danger">*</span></label>
+            {{ form.reminder_date(class_="form-control", id="cal-date", required=true) }}
+            <div class="invalid-feedback" data-error-for="reminder_date">La date est obligatoire.</div>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="cal-app">Candidature associée</label>
+            {{ form.application_id(class_="form-select", id="cal-app") }}
+            <div class="invalid-feedback" data-error-for="application_id"></div>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="cal-desc">Description</label>
+            {{ form.description(class_="form-control", id="cal-desc", rows=3) }}
+            <div class="invalid-feedback" data-error-for="description"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Ajouter</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/fr.global.min.js"></script>
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

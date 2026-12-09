@@ -1,0 +1,19 @@
+{# Flash messages are rendered as toast notifications by main.js #}
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="ct-toast" data-flash data-category="{{ category }}" role="status">
+        <i class="bi toast-icon"></i>
+        <div class="toast-msg">{{ message }}</div>
+        <button type="button" class="toast-close" aria-label="Fermer"><i class="bi bi-x-lg"></i></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+<noscript>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'danger' else category }} m-3">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+</noscript>

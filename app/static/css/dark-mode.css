@@ -1,0 +1,65 @@
+/* =========================================================================
+   CareerTrack — dark theme
+   ========================================================================= */
+[data-bs-theme="dark"] {
+  --ct-primary: #6366F1;
+  --ct-primary-hover: #818CF8;
+  --ct-primary-soft: rgba(129, 140, 248, 0.16);
+  --ct-primary-ring: rgba(129, 140, 248, 0.35);
+
+  --ct-bg: #0B1120;
+  --ct-surface: #111827;
+  --ct-surface-2: #1E293B;
+  --ct-surface-hover: #172033;
+  --ct-text: #E2E8F0;
+  --ct-text-secondary: #94A3B8;
+  --ct-text-muted: #64748B;
+  --ct-border: #1F2A3D;
+  --ct-border-strong: #334155;
+  --ct-sidebar-bg: #0F172A;
+
+  --ct-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ct-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --ct-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.5);
+  --ct-shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+
+  --bs-body-bg: var(--ct-bg);
+  --bs-body-color: var(--ct-text);
+  --bs-border-color: var(--ct-border);
+  --bs-secondary-color: var(--ct-text-secondary);
+  --bs-tertiary-bg: var(--ct-surface-2);
+  --bs-link-color: #A5B4FC;
+  --bs-link-color-rgb: 165, 180, 252;
+  --bs-link-hover-color: #C7D2FE;
+  --bs-primary: #6366F1;
+  --bs-primary-rgb: 99, 102, 241;
+  color-scheme: dark;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+  background-color: #0F172A;
+  border-color: var(--ct-border-strong);
+  color: var(--ct-text);
+}
+[data-bs-theme="dark"] .form-control::placeholder { color: #64748B; }
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus { background-color: #0F172A; }
+
+[data-bs-theme="dark"] .dropdown-menu,
+[data-bs-theme="dark"] .modal-content,
+[data-bs-theme="dark"] .toast {
+  background-color: var(--ct-surface);
+  border-color: var(--ct-border-strong);
+}
+
+[data-bs-theme="dark"] .ct-table thead th { background: #0F172A; }
+[data-bs-theme="dark"] .kanban-column { background: #0F172A; }
+[data-bs-theme="dark"] .ct-logo-text { color: #F8FAFC; }
+[data-bs-theme="dark"] .landing-hero { background: radial-gradient(1200px 600px at 70% -10%, rgba(99, 102, 241, 0.25), transparent 60%), var(--ct-bg); }
+[data-bs-theme="dark"] .preview-window { background: #0F172A; }
+[data-bs-theme="dark"] .btn-light { background: var(--ct-surface-2); border-color: var(--ct-border-strong); color: var(--ct-text); }
+[data-bs-theme="dark"] .empty-state img { filter: brightness(0.85) saturate(0.9); }
+
+/* FullCalendar */
+[data-bs-theme="dark"] .fc { --fc-border-color: var(--ct-border-strong); --fc-page-bg-color: var(--ct-surface); --fc-neutral-bg-color: #0F172A; --fc-list-event-hover-bg-color: #1E293B; --fc-today-bg-color: rgba(99, 102, 241, 0.12); }

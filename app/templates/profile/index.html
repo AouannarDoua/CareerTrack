@@ -1,0 +1,89 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field, password_field %}
+{% block title %}Paramètres{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Profil et paramètres</h2>
+    <p>Gérez vos informations personnelles, votre sécurité et vos préférences.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="ct-card ct-card-body text-center mb-3">
+      <span class="avatar avatar-lg mx-auto mb-3">{{ current_user.initials }}</span>
+      <h5 class="mb-1">{{ current_user.full_name }}</h5>
+      <div class="text-secondary small mb-3">{{ current_user.email }}</div>
+      <div class="chip"><i class="bi bi-calendar-check"></i> Membre depuis le {{ current_user.created_at|date_fr }}</div>
+      <hr>
+      <div class="row g-2 text-start">
+        <div class="col-6"><div class="mini-stat"><div class="value">{{ counts.applications }}</div><div class="label">Candidatures</div></div></div>
+        <div class="col-6"><div class="mini-stat"><div class="value">{{ counts.companies }}</div><div class="label">Entreprises</div></div></div>
+        <div class="col-6"><div class="mini-stat"><div class="value">{{ counts.contacts }}</div><div class="label">Contacts</div></div></div>
+        <div class="col-6"><div class="mini-stat"><div class="value">{{ counts.reminders }}</div><div class="label">Rappels</div></div></div>
+      </div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-card-header"><h5><i class="bi bi-palette text-primary me-2"></i>Thème</h5></div>
+      <form method="post" action="{{ url_for('profile.change_theme') }}" class="ct-card-body">
+        {{ theme_form.hidden_tag() }}
+        <div class="d-grid gap-2 mb-3">
+          {% for subfield in theme_form.theme %}
+          <label class="d-flex align-items-center gap-3 p-3 rounded-3 border" style="cursor:pointer">
+            {{ subfield(class_="form-check-input m-0") }}
+            <i class="bi {{ 'bi-sun' if subfield.data == 'light' else 'bi-moon-stars' }} fs-5"></i>
+            <span class="fw-semibold">Mode {{ subfield.label.text|lower }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Enregistrer le thème</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <form method="post" action="{{ url_for('profile.update') }}" class="ct-card mb-3 needs-validation" novalidate>
+      {{ profile_form.hidden_tag() }}
+      <div class="form-section">
+        <div class="form-section-title"><i class="bi bi-person"></i> Informations personnelles</div>
+        <div class="form-section-help">Votre nom apparaît dans le tableau de bord et votre e-mail sert d'identifiant de connexion.</div>
+        <div class="row g-3">
+          {{ field(profile_form.full_name, "col-md-6", maxlength=120) }}
+          {{ field(profile_form.email, "col-md-6") }}
+        </div>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Mettre à jour</button></div>
+    </form>
+
+    <form method="post" action="{{ url_for('profile.change_password') }}" class="ct-card mb-3 needs-validation" novalidate>
+      {{ password_form.hidden_tag() }}
+      <div class="form-section">
+        <div class="form-section-title"><i class="bi bi-shield-lock"></i> Mot de passe</div>
+        <div class="form-section-help">Au moins 8 caractères, dont une lettre et un chiffre.</div>
+        <div class="row">
+          <div class="col-md-12">{{ password_field(password_form.current_password, "Mot de passe actuel") }}</div>
+          <div class="col-md-6">{{ password_field(password_form.new_password, "Nouveau mot de passe", "new-password", strength=true) }}</div>
+          <div class="col-md-6">{{ password_field(password_form.confirm_password, "Confirmation", "new-password") }}</div>
+        </div>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="bi bi-key"></i> Changer le mot de passe</button></div>
+    </form>
+
+    <form method="post" action="{{ url_for('profile.delete_account') }}" class="ct-card border-danger-subtle" data-confirm="Toutes vos candidatures, entreprises, contacts et rappels seront définitivement supprimés. Continuer ?" data-confirm-title="Supprimer votre compte ?">
+      {{ delete_form.hidden_tag() }}
+      <div class="form-section">
+        <div class="form-section-title text-danger"><i class="bi bi-exclamation-octagon text-danger"></i> Zone de danger</div>
+        <div class="form-section-help">La suppression du compte est définitive et efface toutes vos données. Confirmez avec votre mot de passe.</div>
+        <div class="row">
+          <div class="col-md-6">{{ password_field(delete_form.password, "Votre mot de passe") }}</div>
+          {{ field(delete_form.confirmation, "col-md-6", "SUPPRIMER", autocomplete="off") }}
+        </div>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Supprimer définitivement mon compte</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

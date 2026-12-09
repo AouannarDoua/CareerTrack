@@ -1,0 +1,69 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import empty_state, delete_form %}
+{% block title %}Relances et rappels{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Relances et rappels</h2>
+    <p>Ne manquez plus aucune relance, aucun entretien, aucune date limite.</p>
+  </div>
+  <div class="page-actions d-flex gap-2">
+    <a href="{{ url_for('calendar.index') }}" class="btn btn-light"><i class="bi bi-calendar3"></i> Calendrier</a>
+    <a href="{{ url_for('reminders.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nouveau rappel</a>
+  </div>
+</div>
+
+{% set tabs = [
+  ("overdue", "En retard", "bi-exclamation-circle"),
+  ("today", "Aujourd'hui", "bi-sun"),
+  ("upcoming", "À venir", "bi-calendar-week"),
+  ("completed", "Terminés", "bi-check2-circle"),
+] %}
+<div class="segmented mb-3" role="tablist">
+  {% for key, label, icon in tabs %}
+  <a href="{{ url_for('reminders.index', tab=key) }}" class="{{ 'active' if active == key }}" role="tab" aria-selected="{{ 'true' if active == key else 'false' }}">
+    <i class="bi {{ icon }} {{ 'text-danger' if key == 'overdue' and groups.overdue }}"></i> {{ label }} <span class="count">{{ groups[key]|length }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="ct-card">
+  {% set items = groups[active] %}
+  {% if items %}
+    {% for r in items %}
+    <div class="reminder-item {{ 'completed' if r.is_completed }}" data-reminder-item>
+      <form method="post" action="{{ url_for('reminders.toggle', reminder_id=r.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="reminder-check" data-reminder-toggle data-reload="true"
+                data-url="{{ url_for('api.complete_reminder', reminder_id=r.id) }}"
+                aria-label="{{ 'Réactiver' if r.is_completed else 'Marquer comme terminé' }}" title="{{ 'Réactiver' if r.is_completed else 'Marquer comme terminé' }}">
+          <i class="bi bi-check-lg"></i>
+        </button>
+      </form>
+      <div class="flex-grow-1 min-w-0">
+        <a href="{{ url_for('reminders.edit', reminder_id=r.id) }}" class="reminder-title text-reset">{{ r.title }}</a>
+        {% if r.description %}<div class="small text-secondary mt-1">{{ r.description|truncate(160) }}</div>{% endif %}
+        <div class="reminder-meta">
+          <span><span class="type-dot" style="background: {{ r.color }}"></span>{{ r.type_label }}</span>
+          <span class="{{ 'overdue-label' if r.is_overdue }}"><i class="bi bi-clock me-1"></i>{{ r.reminder_date|datetime_fr }}</span>
+          {% if r.application %}<a href="{{ url_for('applications.detail', application_id=r.application.id) }}"><i class="bi bi-briefcase me-1"></i>{{ r.application.job_title }}</a>{% endif %}
+        </div>
+      </div>
+      <div class="d-flex gap-1">
+        <a href="{{ url_for('reminders.edit', reminder_id=r.id) }}" class="btn btn-light btn-icon" aria-label="Modifier"><i class="bi bi-pencil"></i></a>
+        {{ delete_form(url_for('reminders.delete', reminder_id=r.id), 'Supprimer le rappel « ' ~ r.title ~ ' » ?', label='', css='btn btn-soft-danger btn-icon') }}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    {% set messages = {
+      "overdue": ("Aucun rappel en retard", "Bravo, vous êtes à jour dans vos relances !"),
+      "today": ("Rien de prévu aujourd'hui", "Profitez-en pour postuler à de nouvelles offres."),
+      "upcoming": ("Aucun rappel à venir", "Planifiez vos prochaines relances pour garder le rythme."),
+      "completed": ("Aucun rappel terminé", "Les rappels marqués comme terminés apparaîtront ici."),
+    } %}
+    {{ empty_state('empty-reminders.svg', messages[active][0], messages[active][1], url_for('reminders.create'), 'Créer un rappel') }}
+  {% endif %}
+</div>
+{% endblock %}

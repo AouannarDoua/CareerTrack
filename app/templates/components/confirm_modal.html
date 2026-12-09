@@ -1,0 +1,16 @@
+{# Generic confirmation modal. Any <form data-confirm="Message"> opens it before submitting. #}
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body p-4 text-center">
+        <div class="confirm-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h5 class="mb-2" id="confirmModalTitle" data-confirm-title>Confirmer la suppression</h5>
+        <p class="text-secondary mb-0" data-confirm-message>Cette action est irréversible.</p>
+      </div>
+      <div class="modal-footer border-0 pt-0 px-4 pb-4 gap-2">
+        <button type="button" class="btn btn-light flex-fill" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-danger flex-fill" data-confirm-accept>Confirmer</button>
+      </div>
+    </div>
+  </div>
+</div>

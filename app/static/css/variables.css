@@ -1,0 +1,79 @@
+/* =========================================================================
+   CareerTrack — design tokens (light theme)
+   ========================================================================= */
+:root {
+  /* Brand */
+  --ct-primary: #4F46E5;
+  --ct-primary-hover: #4338CA;
+  --ct-secondary: #818CF8;
+  --ct-primary-soft: rgba(79, 70, 229, 0.10);
+  --ct-primary-ring: rgba(79, 70, 229, 0.25);
+
+  /* Semantic */
+  --ct-success: #10B981;
+  --ct-warning: #F59E0B;
+  --ct-danger: #EF4444;
+  --ct-info: #0EA5E9;
+  --ct-success-soft: rgba(16, 185, 129, 0.12);
+  --ct-warning-soft: rgba(245, 158, 11, 0.14);
+  --ct-danger-soft: rgba(239, 68, 68, 0.12);
+  --ct-info-soft: rgba(14, 165, 233, 0.12);
+
+  /* Surfaces & text */
+  --ct-dark: #1E293B;
+  --ct-bg: #F8FAFC;
+  --ct-surface: #FFFFFF;
+  --ct-surface-2: #F1F5F9;
+  --ct-surface-hover: #F8FAFC;
+  --ct-text: #1E293B;
+  --ct-text-secondary: #64748B;
+  --ct-text-muted: #94A3B8;
+  --ct-border: #E2E8F0;
+  --ct-border-strong: #CBD5E1;
+
+  /* Sidebar */
+  --ct-sidebar-bg: #FFFFFF;
+  --ct-sidebar-width: 264px;
+  --ct-sidebar-collapsed: 78px;
+  --ct-navbar-height: 68px;
+
+  /* Shape */
+  --ct-radius-sm: 8px;
+  --ct-radius: 12px;
+  --ct-radius-lg: 16px;
+  --ct-radius-xl: 22px;
+
+  /* Shadows */
+  --ct-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ct-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ct-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  --ct-shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
+
+  /* Motion */
+  --ct-transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ct-transition-slow: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Typography */
+  --ct-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Bootstrap bridges */
+  --bs-primary: #4F46E5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-success: #10B981;
+  --bs-success-rgb: 16, 185, 129;
+  --bs-warning: #F59E0B;
+  --bs-warning-rgb: 245, 158, 11;
+  --bs-danger: #EF4444;
+  --bs-danger-rgb: 239, 68, 68;
+  --bs-body-font-family: var(--ct-font);
+  --bs-body-bg: var(--ct-bg);
+  --bs-body-color: var(--ct-text);
+  --bs-border-color: var(--ct-border);
+  --bs-secondary-color: var(--ct-text-secondary);
+  --bs-link-color: #4F46E5;
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: #4338CA;
+  --bs-link-hover-color-rgb: 67, 56, 202;
+  --bs-border-radius: var(--ct-radius-sm);
+  --bs-focus-ring-color: var(--ct-primary-ring);
+}

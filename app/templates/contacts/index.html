@@ -1,0 +1,106 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import empty_state, delete_form %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Contacts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Contacts professionnels</h2>
+    <p>Recruteurs, managers et membres de votre réseau.</p>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <div class="segmented">
+      <a href="{{ url_with_args(view='cards', page=None) }}" class="{{ 'active' if view == 'cards' }}"><i class="bi bi-grid"></i> Cartes</a>
+      <a href="{{ url_with_args(view='table', page=None) }}" class="{{ 'active' if view == 'table' }}"><i class="bi bi-list-ul"></i> Tableau</a>
+    </div>
+    <a href="{{ url_for('contacts.create') }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Ajouter un contact</a>
+  </div>
+</div>
+
+<div class="ct-card mb-3">
+  <form method="get" class="filters-bar border-0" data-autosubmit role="search">
+    <input type="hidden" name="view" value="{{ view }}">
+    <div class="input-icon search-input">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ args.get('q', '') }}" class="form-control" placeholder="Rechercher par nom, poste, e-mail ou entreprise…" aria-label="Rechercher">
+    </div>
+    <select name="company_id" class="form-select" aria-label="Entreprise">
+      <option value="">Toutes les entreprises</option>
+      {% for c in companies %}<option value="{{ c.id }}" {{ 'selected' if args.get('company_id') == c.id|string }}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-soft-primary"><i class="bi bi-funnel"></i> Filtrer</button>
+    {% if args.get('q') or args.get('company_id') %}<a href="{{ url_for('contacts.index', view=view) }}" class="btn btn-light"><i class="bi bi-x-lg"></i> Réinitialiser</a>{% endif %}
+  </form>
+</div>
+
+{% if contacts %}
+  {% if view == 'cards' %}
+  <div class="row g-3">
+    {% for c in contacts %}
+    <div class="col-sm-6 col-xl-4 col-xxl-3">
+      <div class="ct-card hoverable contact-card">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="avatar">{{ c.initials }}</span>
+          <div class="min-w-0">
+            <a href="{{ url_for('contacts.detail', contact_id=c.id) }}" class="cell-title d-block text-truncate">{{ c.full_name }}</a>
+            <div class="cell-sub text-truncate">{{ c.position or 'Poste non renseigné' }}</div>
+          </div>
+        </div>
+        <div class="small d-grid gap-1">
+          <a href="{{ url_for('companies.detail', company_id=c.company.id) }}" class="text-truncate"><i class="bi bi-building me-1"></i>{{ c.company.name }}</a>
+          {% if c.email %}<span class="text-truncate text-secondary"><i class="bi bi-envelope me-1"></i>{{ c.email }}</span>{% endif %}
+          {% if c.phone %}<span class="text-secondary"><i class="bi bi-telephone me-1"></i>{{ c.phone }}</span>{% endif %}
+          <span class="text-secondary"><i class="bi bi-clock-history me-1"></i>Dernier contact : {{ c.last_contact_date|date_fr }}</span>
+        </div>
+        <div class="contact-links">
+          {% if c.email %}<a href="mailto:{{ c.email }}" class="btn btn-light btn-sm" aria-label="E-mail"><i class="bi bi-envelope"></i></a>{% endif %}
+          {% if c.linkedin_url %}<a href="{{ c.linkedin_url }}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-light btn-sm" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>{% endif %}
+          <a href="{{ url_for('contacts.edit', contact_id=c.id) }}" class="btn btn-light btn-sm" aria-label="Modifier"><i class="bi bi-pencil"></i></a>
+          {{ delete_form(url_for('contacts.delete', contact_id=c.id), 'Supprimer le contact « ' ~ c.full_name ~ ' » ? Il sera détaché des candidatures associées.', label='', css='btn btn-soft-danger btn-sm w-100') }}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="ct-card mt-3">{{ render_pagination(pagination, "contacts") }}</div>
+  {% else %}
+  <div class="ct-card">
+    <div class="ct-table-wrap">
+      <table class="ct-table ct-table-responsive-cards">
+        <thead><tr><th>Contact</th><th>Entreprise</th><th>E-mail</th><th>Téléphone</th><th>Dernier contact</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for c in contacts %}
+          <tr data-href="{{ url_for('contacts.detail', contact_id=c.id) }}">
+            <td class="td-main">
+              <div class="d-flex align-items-center gap-3">
+                <span class="avatar">{{ c.initials }}</span>
+                <div><a href="{{ url_for('contacts.detail', contact_id=c.id) }}" class="cell-title d-block">{{ c.full_name }}</a><span class="cell-sub">{{ c.position or '—' }}</span></div>
+              </div>
+            </td>
+            <td data-label="Entreprise">{{ c.company.name }}</td>
+            <td data-label="E-mail">{% if c.email %}<a href="mailto:{{ c.email }}">{{ c.email }}</a>{% else %}—{% endif %}</td>
+            <td data-label="Téléphone">{{ c.phone or '—' }}</td>
+            <td data-label="Dernier contact">{{ c.last_contact_date|date_fr }}</td>
+            <td data-label="Actions" class="text-end text-nowrap">
+              <a href="{{ url_for('contacts.edit', contact_id=c.id) }}" class="btn btn-light btn-icon" aria-label="Modifier"><i class="bi bi-pencil"></i></a>
+              {{ delete_form(url_for('contacts.delete', contact_id=c.id), 'Supprimer le contact « ' ~ c.full_name ~ ' » ?', label='', css='btn btn-soft-danger btn-icon') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ render_pagination(pagination, "contacts") }}
+  </div>
+  {% endif %}
+{% else %}
+  <div class="ct-card">
+  {% if args.get('q') or args.get('company_id') %}
+    {{ empty_state('empty-search.svg', 'Aucun résultat', 'Aucun contact ne correspond à votre recherche.', url_for('contacts.index'), 'Réinitialiser', 'bi-arrow-counterclockwise') }}
+  {% else %}
+    {{ empty_state('empty-contacts.svg', 'Aucun contact enregistré', 'Gardez une trace des recruteurs et managers rencontrés lors de vos candidatures.', url_for('contacts.create'), 'Ajouter un contact', 'bi-person-plus') }}
+  {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

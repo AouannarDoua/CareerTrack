@@ -1,0 +1,61 @@
+<header class="topbar">
+  <button type="button" class="icon-btn" data-sidebar-toggle aria-controls="sidebar" aria-label="Ouvrir ou fermer la barre latérale">
+    <i class="bi bi-layout-sidebar"></i>
+  </button>
+  <h1 class="topbar-title">{{ topbar_title }}</h1>
+
+  <div class="topbar-actions">
+    <a href="{{ url_for('applications.create') }}" class="btn btn-primary btn-sm d-none d-md-inline-flex me-1">
+      <i class="bi bi-plus-lg"></i> Nouvelle candidature
+    </a>
+
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="Changer de thème" title="Changer de thème">
+      <i class="bi bi-moon-stars" data-theme-icon></i>
+    </button>
+
+    <div class="dropdown">
+      <button type="button" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+              aria-expanded="false" aria-label="Notifications" id="notifButton">
+        <i class="bi bi-bell"></i>
+        <span class="notif-count d-none" data-notif-count></span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end notif-menu" aria-labelledby="notifButton"
+           data-notifications-url="{{ url_for('api.notifications') }}">
+        <div class="notif-header">
+          <strong>Notifications</strong>
+          <a href="{{ url_for('reminders.index') }}" class="small">Voir tout</a>
+        </div>
+        <div class="notif-list" data-notif-list>
+          <div class="notif-empty"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <button type="button" class="avatar-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu utilisateur">
+        <span class="avatar">{{ current_user.initials }}</span>
+        <span class="user-name text-start d-none d-lg-block">
+          <span class="d-block fw-semibold small lh-sm">{{ current_user.full_name }}</span>
+          <span class="d-block text-secondary" style="font-size:.72rem">{{ current_user.email }}</span>
+        </span>
+        <i class="bi bi-chevron-down small text-secondary d-none d-lg-inline"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li class="px-3 py-2 d-lg-none">
+          <div class="fw-semibold">{{ current_user.full_name }}</div>
+          <div class="small text-secondary">{{ current_user.email }}</div>
+        </li>
+        <li><a class="dropdown-item" href="{{ url_for('profile.index') }}"><i class="bi bi-person"></i> Mon profil</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('analytics.index') }}"><i class="bi bi-bar-chart"></i> Statistiques</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('reminders.index') }}"><i class="bi bi-bell"></i> Mes relances</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Déconnexion</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>

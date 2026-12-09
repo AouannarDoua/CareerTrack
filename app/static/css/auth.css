@@ -1,0 +1,40 @@
+/* =========================================================================
+   CareerTrack — authentication pages
+   ========================================================================= */
+.auth-wrapper { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+
+.auth-aside {
+  position: relative; overflow: hidden;
+  padding: 3rem; color: #fff;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(150deg, #312E81 0%, #4338CA 40%, #4F46E5 70%, #818CF8 100%);
+}
+.auth-aside::before, .auth-aside::after {
+  content: ""; position: absolute; border-radius: 50%; filter: blur(2px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
+}
+.auth-aside::before { width: 520px; height: 520px; top: -160px; right: -180px; }
+.auth-aside::after { width: 380px; height: 380px; bottom: -140px; left: -120px; }
+.auth-aside > * { position: relative; z-index: 1; }
+.auth-aside .ct-logo-text, .auth-aside .ct-logo-text span { color: #fff; }
+.auth-aside h2 { color: #fff; font-size: clamp(1.8rem, 2.8vw, 2.5rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
+.auth-aside p { color: rgba(255, 255, 255, 0.82); font-size: 1.02rem; max-width: 440px; }
+.auth-feature { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; font-weight: 500; }
+.auth-feature i { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(4px); }
+.auth-quote { padding: 1.25rem; border-radius: var(--ct-radius-lg); background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(6px); font-size: 0.9rem; }
+
+.auth-main { display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; background: var(--ct-bg); position: relative; }
+.auth-card { width: 100%; max-width: 420px; animation: fadeInUp 0.4s ease both; }
+.auth-card h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+.auth-card .lead-text { color: var(--ct-text-secondary); margin-bottom: 2rem; }
+.auth-card .form-control { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+.auth-divider { display: flex; align-items: center; gap: 0.8rem; color: var(--ct-text-muted); font-size: 0.8rem; margin: 1.5rem 0; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--ct-border); }
+.auth-theme-toggle { position: absolute; top: 1.25rem; right: 1.25rem; }
+.password-strength { height: 4px; border-radius: 4px; background: var(--ct-border); margin-top: 0.5rem; overflow: hidden; }
+.password-strength span { display: block; height: 100%; width: 0; transition: width var(--ct-transition), background-color var(--ct-transition); }
+
+@media (max-width: 991.98px) {
+  .auth-wrapper { grid-template-columns: 1fr; }
+  .auth-aside { display: none; }
+}

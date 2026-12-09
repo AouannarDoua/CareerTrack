@@ -1,0 +1,100 @@
+{% extends "layouts/app.html" %}
+{% block title %}Statistiques{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Statistiques avancées</h2>
+    <p>
+      {% if start or end %}Période du {{ start|date_fr }} au {{ end|date_fr }}.{% else %}Toutes vos candidatures.{% endif %}
+      Indicateurs calculés en temps réel à partir de vos données.
+    </p>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <a href="{{ url_for('applications.export_csv_file') }}" class="btn btn-light"><i class="bi bi-filetype-csv"></i> CSV</a>
+    <a href="{{ url_for('applications.export_xlsx_file') }}" class="btn btn-primary"><i class="bi bi-file-earmark-excel"></i> Export Excel</a>
+  </div>
+</div>
+
+<form method="get" class="ct-card ct-card-body mb-3 d-flex flex-wrap align-items-end gap-2 period-form" id="periodForm">
+  <div>
+    <label class="form-label" for="period">Période</label>
+    <select name="period" id="period" class="form-select">
+      {% for key, (label, _) in presets.items() %}<option value="{{ key }}" {{ 'selected' if preset == key }}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="custom-range {{ '' if preset == 'custom' else 'd-none' }}">
+    <label class="form-label" for="start">Du</label>
+    <input type="date" name="start" id="start" class="form-control" value="{{ start|input_date }}">
+  </div>
+  <div class="custom-range {{ '' if preset == 'custom' else 'd-none' }}">
+    <label class="form-label" for="end">Au</label>
+    <input type="date" name="end" id="end" class="form-control" value="{{ end|input_date }}">
+  </div>
+  <button type="submit" class="btn btn-soft-primary"><i class="bi bi-funnel"></i> Appliquer</button>
+</form>
+
+{% set kpis = [
+  ("Candidatures", stats.total, "bi-briefcase", "#4F46E5", "Sur la période"),
+  ("Envoyées", stats.submitted, "bi-send", "#6366F1", "Hors « À postuler »"),
+  ("Taux de réponse", stats.response_rate ~ " %", "bi-reply", "#0EA5E9", stats.responded ~ " réponse(s)"),
+  ("Taux d'acceptation", stats.acceptance_rate ~ " %", "bi-trophy", "#10B981", stats.accepted ~ " acceptation(s)"),
+  ("Moyenne / semaine", stats.avg_per_week, "bi-speedometer2", "#F59E0B", "Candidatures envoyées"),
+  ("Entretiens", stats.interviews, "bi-people", "#8B5CF6", "Entretiens et tests"),
+] %}
+<div class="stat-grid">
+  {% for label, value, icon, color, foot in kpis %}
+  <div class="ct-card stat-card" style="--sc: {{ color }}">
+    <div class="stat-top"><span class="stat-label">{{ label }}</span><span class="stat-icon"><i class="bi {{ icon }}"></i></span></div>
+    <div class="stat-value">{{ value }}</div>
+    <div class="stat-foot">{{ foot }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div data-stats-url="{{ url_for('api.stats') }}{{ '?' ~ query_string if query_string }}" data-page="analytics">
+  <div class="row g-3 mb-3">
+    {% set charts = [
+      ("chartMonthly", "Candidatures par mois", "bi-bar-chart", "col-xl-7"),
+      ("chartStatus", "Candidatures par statut", "bi-pie-chart", "col-xl-5"),
+      ("chartEvolution", "Évolution cumulée", "bi-graph-up", "col-xl-6"),
+      ("chartDomain", "Candidatures par domaine", "bi-diagram-3", "col-xl-6"),
+      ("chartCompany", "Top 10 des entreprises", "bi-buildings", "col-xl-6"),
+      ("chartSource", "Candidatures par source", "bi-signpost-split", "col-xl-6"),
+      ("chartCountry", "Candidatures par pays", "bi-globe-europe-africa", "col-12"),
+    ] %}
+    {% for canvas, title, icon, col in charts %}
+    <div class="{{ col }}">
+      <div class="ct-card chart-card h-100">
+        <div class="ct-card-header"><h5><i class="bi {{ icon }} text-primary me-2"></i>{{ title }}</h5></div>
+        <div class="ct-card-body">
+          <div class="chart-box"><canvas id="{{ canvas }}" aria-label="{{ title }}"></canvas><div class="chart-empty"><i class="bi {{ icon }}"></i>Aucune donnée sur cette période</div></div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="ct-card">
+  <div class="ct-card-header"><h5><i class="bi bi-calculator text-primary me-2"></i>Méthode de calcul des indicateurs</h5></div>
+  <div class="ct-card-body">
+    <ul class="formula-list">
+      <li><strong>Candidatures envoyées</strong> = candidatures dont le statut est différent de <code>À postuler</code>.</li>
+      <li><strong>Réponses</strong> = candidatures envoyées au statut <code>En cours de traitement</code>, <code>Entretien</code>, <code>Test technique</code>, <code>Acceptée</code> ou <code>Refusée</code>.</li>
+      <li><strong>Taux de réponse</strong> = <code>réponses ÷ candidatures envoyées × 100</code>.</li>
+      <li><strong>Taux d'acceptation</strong> = <code>acceptées ÷ candidatures envoyées × 100</code>.</li>
+      <li><strong>Moyenne par semaine</strong> = <code>candidatures envoyées ÷ nombre de semaines de la période</code> (au moins une semaine).</li>
+      <li><strong>Date de référence</strong> : date de candidature, ou date de création si elle est vide. Les taux valent <code>0 %</code> lorsqu'aucune candidature n'a été envoyée (pas de division par zéro).</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

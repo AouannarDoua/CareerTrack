@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% block title %}{{ 'Modifier l\'entreprise' if company else 'Nouvelle entreprise' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('companies.detail', company_id=company.id) if company else url_for('companies.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+    <h2 class="mt-1">{{ 'Modifier l\'entreprise' if company else 'Nouvelle entreprise' }}</h2>
+    <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
+  </div>
+</div>
+
+<form method="post" class="ct-card needs-validation" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-building"></i> Informations générales</div>
+    <div class="row g-3">
+      {{ field(form.name, "col-md-6", "Ex. Nimbus Analytics", maxlength=150) }}
+      {{ field(form.sector, "col-md-6", "Ex. Conseil en data") }}
+      {{ field(form.logo_url, "col-12", "https://…/logo.png", help="Facultatif : URL d'une image. À défaut, les initiales sont affichées.", type="url") }}
+      {{ field(form.description, "col-12", "Activité, produits, culture…", rows=4) }}
+    </div>
+  </div>
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-geo-alt"></i> Localisation</div>
+    <div class="row g-3">
+      {{ field(form.address, "col-12", "Numéro et rue") }}
+      {{ field(form.city, "col-md-6", "Ville") }}
+      {{ field(form.country, "col-md-6", "Pays") }}
+    </div>
+  </div>
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-link-45deg"></i> Coordonnées</div>
+    <div class="row g-3">
+      {{ field(form.website, "col-md-6", "https://", type="url") }}
+      {{ field(form.linkedin_url, "col-md-6", "https://www.linkedin.com/company/…", type="url") }}
+      {{ field(form.email, "col-md-6", "contact@entreprise.com") }}
+      {{ field(form.phone, "col-md-6", "+33 1 23 45 67 89") }}
+      {{ field(form.notes, "col-12", "Notes personnelles", rows=3) }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('companies.detail', company_id=company.id) if company else url_for('companies.index') }}" class="btn btn-light">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

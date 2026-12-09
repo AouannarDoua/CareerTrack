@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">{% endblock %}
+{% block body %}
+<div class="auth-wrapper">
+  <aside class="auth-aside">
+    <a href="{{ url_for('main.landing') }}" class="ct-logo">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+      <span class="ct-logo-text">Career<span>Track</span></span>
+    </a>
+    <div>
+      <h2 class="mb-3">Your career,<br>organized.</h2>
+      <p class="mb-4">Centralisez vos candidatures, entretiens et relances dans un espace clair et sécurisé.</p>
+      <div class="auth-feature"><i class="bi bi-kanban"></i> Un Kanban pour visualiser chaque étape</div>
+      <div class="auth-feature"><i class="bi bi-calendar-check"></i> Des rappels pour ne plus rien oublier</div>
+      <div class="auth-feature"><i class="bi bi-graph-up-arrow"></i> Des statistiques pour progresser</div>
+    </div>
+    <div class="auth-quote">
+      <i class="bi bi-shield-lock me-2"></i>Vos données restent privées : chaque compte dispose de son propre espace isolé.
+    </div>
+  </aside>
+  <main class="auth-main">
+    <button type="button" class="icon-btn auth-theme-toggle" data-theme-toggle aria-label="Changer de thème"><i class="bi bi-moon-stars" data-theme-icon></i></button>
+    <div class="auth-card">
+      <a href="{{ url_for('main.landing') }}" class="ct-logo mb-4 d-lg-none">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+        <span class="ct-logo-text">Career<span>Track</span></span>
+      </a>
+      {% block auth_content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

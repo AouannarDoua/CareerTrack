@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Your career, organized{% endblock %}
+{% block body %}
+<nav class="landing-nav navbar navbar-expand-lg py-3">
+  <div class="container">
+    <a href="{{ url_for('main.landing') }}" class="ct-logo navbar-brand">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="">
+      <span class="ct-logo-text">Career<span>Track</span></span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav" aria-controls="landingNav" aria-expanded="false" aria-label="Menu">
+      <i class="bi bi-list fs-3"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="landingNav">
+      <ul class="navbar-nav mx-auto gap-lg-2">
+        <li class="nav-item"><a class="nav-link" href="#fonctionnalites">Fonctionnalités</a></li>
+        <li class="nav-item"><a class="nav-link" href="#apercu">Aperçu</a></li>
+        <li class="nav-item"><a class="nav-link" href="#comment">Comment ça marche</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Changer de thème"><i class="bi bi-moon-stars" data-theme-icon></i></button>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary"><i class="bi bi-grid-1x2"></i> Mon dashboard</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-light">Se connecter</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Commencer gratuitement</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="landing-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="hero-badge"><i class="bi bi-stars"></i> Pensé pour les stages PFE et premiers emplois</span>
+        <h1 class="hero-title">Toutes vos candidatures.<br><span class="gradient">Un seul endroit.</span></h1>
+        <p class="hero-lead">
+          CareerTrack centralise vos offres, entreprises, contacts, entretiens et relances.
+          Suivez chaque candidature de l'envoi à la signature, sans tableur ni post-it.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary btn-lg">Accéder à mon espace <i class="bi bi-arrow-right"></i></a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Commencer gratuitement <i class="bi bi-arrow-right"></i></a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-light btn-lg">Se connecter</a>
+          {% endif %}
+        </div>
+        <div class="hero-proof">
+          <span><i class="bi bi-check-circle-fill"></i> Kanban glisser-déposer</span>
+          <span><i class="bi bi-check-circle-fill"></i> Calendrier des entretiens</span>
+          <span><i class="bi bi-check-circle-fill"></i> Export Excel</span>
+        </div>
+      </div>
+      <div class="col-lg-6" id="apercu">
+        <div class="preview-window" aria-label="Aperçu illustratif du tableau de bord">
+          <div class="preview-bar"><span></span><span></span><span></span></div>
+          <div class="preview-body">
+            <div class="preview-stats">
+              <div class="preview-stat"><div class="bar" style="background:#4F46E5"></div><div class="line"></div></div>
+              <div class="preview-stat"><div class="bar" style="background:#0EA5E9"></div><div class="line"></div></div>
+              <div class="preview-stat"><div class="bar" style="background:#10B981"></div><div class="line"></div></div>
+              <div class="preview-stat"><div class="bar" style="background:#F59E0B"></div><div class="line"></div></div>
+            </div>
+            <div class="preview-chart" aria-hidden="true">
+              <div style="height:35%"></div><div style="height:55%"></div><div style="height:42%"></div><div style="height:70%"></div>
+              <div style="height:62%"></div><div style="height:85%"></div><div style="height:74%"></div><div style="height:95%"></div>
+            </div>
+            <div class="preview-kanban" aria-hidden="true">
+              <div class="col"><div class="card-ph" style="--c:#4F46E5"></div><div class="card-ph" style="--c:#4F46E5"></div></div>
+              <div class="col"><div class="card-ph" style="--c:#0EA5E9"></div></div>
+              <div class="col"><div class="card-ph" style="--c:#10B981"></div><div class="card-ph" style="--c:#10B981"></div><div class="card-ph" style="--c:#10B981"></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-center small text-secondary mt-3 mb-0">Aperçu illustratif de l'interface — vos statistiques réelles sont calculées à partir de vos données.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section-padding" id="fonctionnalites">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:640px">
+      <span class="section-eyebrow">Fonctionnalités</span>
+      <h2 class="section-title">Tout ce qu'il faut pour piloter votre recherche</h2>
+      <p class="text-secondary">Des outils simples, réunis dans une interface moderne, pour ne plus jamais oublier une relance.</p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ("bi-briefcase", "#4F46E5", "Suivi des candidatures", "Poste, entreprise, domaine, contrat, dates clés, priorité et notes : chaque candidature est complète et consultable en un clic."),
+        ("bi-kanban", "#0EA5E9", "Vue Kanban", "Glissez vos candidatures d'une colonne à l'autre : le statut est mis à jour instantanément."),
+        ("bi-calendar3", "#8B5CF6", "Calendrier intelligent", "Entretiens, tests techniques, dates limites et relances réunis dans un calendrier mensuel, hebdomadaire ou journalier."),
+        ("bi-bell", "#F59E0B", "Relances et rappels", "Des rappels classés en retard, aujourd'hui et à venir, avec une cloche de notifications intégrée."),
+        ("bi-buildings", "#10B981", "Entreprises et contacts", "Votre réseau professionnel : recruteurs, managers et historique des échanges par entreprise."),
+        ("bi-bar-chart-line", "#EF4444", "Statistiques avancées", "Taux de réponse, taux d'acceptation, répartition par domaine, source ou pays, et export Excel."),
+      ] %}
+      {% for icon, color, title, text in features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="ct-card hoverable feature-card">
+          <div class="feature-icon" style="--fi: {{ color }}"><i class="bi {{ icon }}"></i></div>
+          <h5>{{ title }}</h5>
+          <p>{{ text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-padding pt-0" id="comment">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <span class="section-eyebrow">Comment ça marche</span>
+        <h2 class="section-title">Trois étapes pour reprendre le contrôle</h2>
+        <p class="text-secondary">CareerTrack s'adapte à votre rythme : ajoutez une offre en trente secondes, laissez l'application vous rappeler les échéances.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          {% for title, text in [
+            ("Ajoutez vos offres", "Enregistrez les offres repérées sur LinkedIn, les sites carrières ou les forums."),
+            ("Suivez l'avancement", "Faites évoluer chaque candidature dans le Kanban et planifiez vos entretiens."),
+            ("Analysez et relancez", "Consultez vos taux de réponse et ne manquez plus aucune relance.")
+          ] %}
+          <div class="col-md-4">
+            <div class="ct-card feature-card">
+              <div class="step-number">{{ loop.index }}</div>
+              <h5>{{ title }}</h5>
+              <p>{{ text }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-5">
+  <div class="container">
+    <div class="cta-band">
+      <h2 class="mb-3">Prêt à organiser votre carrière ?</h2>
+      <p class="mb-4">Créez votre espace personnel gratuitement et importez vos premières candidatures.</p>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-light btn-lg">Ouvrir mon dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">Commencer gratuitement <i class="bi bi-arrow-right"></i></a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% include "components/footer.html" %}
+{% endblock %}

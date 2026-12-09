@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import priority_badge, company_logo %}
+{% block title %}Vue Kanban{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/kanban.css') }}">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Vue Kanban</h2>
+    <p>Glissez-déposez les cartes pour changer le statut · {{ total }} candidature{{ 's' if total > 1 }}.</p>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <div class="input-icon">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" placeholder="Filtrer les cartes…" data-kanban-filter aria-label="Filtrer les cartes">
+    </div>
+    <div class="segmented">
+      <a href="{{ url_for('applications.index') }}"><i class="bi bi-table"></i> Tableau</a>
+      <a href="{{ url_for('applications.kanban') }}" class="active"><i class="bi bi-kanban"></i> Kanban</a>
+    </div>
+    <a href="{{ url_for('applications.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+  </div>
+</div>
+
+<div class="kanban-board" data-kanban-board data-move-url="{{ url_for('api.kanban_move') }}">
+  {% for status, label in C.APPLICATION_STATUSES.items() %}
+  {% set color = status_colors[status] %}
+  <section class="kanban-column" style="--col-color: {{ color }}" aria-label="{{ label }}">
+    <header class="kanban-column-header">
+      <span class="col-icon"><i class="bi {{ status_icons[status] }}"></i></span>
+      <h6>{{ label }}</h6>
+      <span class="kanban-count" data-kanban-count>{{ columns[status]|length }}</span>
+      <a href="{{ url_for('applications.create', status=status) }}" class="add-link" title="Ajouter dans « {{ label }} »" aria-label="Ajouter"><i class="bi bi-plus-circle"></i></a>
+    </header>
+    <div class="kanban-list" data-kanban-list data-status="{{ status }}">
+      {% for a in columns[status] %}
+      <article class="kanban-card" data-id="{{ a.id }}" style="--col-color: {{ color }}"
+               data-search="{{ (a.job_title ~ ' ' ~ a.company.name ~ ' ' ~ a.domain_label)|lower }}">
+        <div class="kc-head">
+          {{ company_logo(a.company, 'sm') }}
+          <span class="kc-company">{{ a.company.name }}</span>
+        </div>
+        <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="kc-title">{{ a.job_title }}</a>
+        <div class="kc-tags">
+          <span class="chip">{{ a.domain_label }}</span>
+          {{ priority_badge(a.priority) }}
+        </div>
+        <div class="kc-foot">
+          <span title="Date de candidature"><i class="bi bi-send"></i> {{ a.application_date|date_fr }}</span>
+          <span title="Date de relance"><i class="bi bi-arrow-repeat"></i> {{ a.follow_up_date|date_fr }}</span>
+        </div>
+      </article>
+      {% endfor %}
+      <div class="kanban-empty {{ 'd-none' if columns[status] }}"><i class="bi bi-inbox d-block fs-5 mb-1"></i>Déposez une carte ici</div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="{{ url_for('static', filename='js/kanban.js') }}"></script>
+{% endblock %}

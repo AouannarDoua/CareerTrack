@@ -1,0 +1,68 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% block title %}{{ 'Modifier la candidature' if application else 'Nouvelle candidature' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('applications.detail', application_id=application.id) if application else url_for('applications.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+    <h2 class="mt-1">{{ 'Modifier la candidature' if application else 'Nouvelle candidature' }}</h2>
+    <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
+  </div>
+</div>
+
+{% if form.company_id.choices|length <= 1 %}
+<div class="ct-card ct-card-body mb-3 d-flex flex-wrap align-items-center gap-3">
+  <i class="bi bi-info-circle fs-4 text-primary"></i>
+  <div class="flex-grow-1">Une candidature est toujours rattachée à une entreprise. Créez d'abord l'entreprise concernée.</div>
+  <a href="{{ url_for('companies.create') }}" class="btn btn-primary"><i class="bi bi-building-add"></i> Ajouter une entreprise</a>
+</div>
+{% endif %}
+
+<form method="post" class="ct-card needs-validation" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-briefcase"></i> Offre</div>
+    <div class="form-section-help">Informations principales sur le poste visé.</div>
+    <div class="row g-3">
+      {{ field(form.job_title, "col-md-8", "Ex. Stage PFE — Data Scientist NLP", maxlength=200) }}
+      {{ field(form.contract_type, "col-md-4") }}
+      {{ field(form.company_id, "col-md-6", **{"data-company-select": "true"}) }}
+      {{ field(form.contact_id, "col-md-6", help="Liste filtrée selon l'entreprise choisie.", **{"data-contact-select": "true", "data-contacts-url": url_for('api.company_contacts', company_id=0)}) }}
+      {{ field(form.domain, "col-md-4") }}
+      {{ field(form.work_mode, "col-md-4") }}
+      {{ field(form.source, "col-md-4") }}
+      {{ field(form.city, "col-md-6", "Ex. Paris") }}
+      {{ field(form.country, "col-md-6", "Ex. France") }}
+      {{ field(form.offer_url, "col-12", "https://…", type="url") }}
+      {{ field(form.description, "col-12", "Missions, compétences recherchées…", rows=5) }}
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-calendar-event"></i> Dates clés</div>
+    <div class="form-section-help">Elles alimentent automatiquement le calendrier et le tableau de bord.</div>
+    <div class="row g-3">
+      {{ field(form.publication_date, "col-md-4 col-lg") }}
+      {{ field(form.application_date, "col-md-4 col-lg") }}
+      {{ field(form.deadline, "col-md-4 col-lg") }}
+      {{ field(form.interview_date, "col-md-6 col-lg") }}
+      {{ field(form.follow_up_date, "col-md-6 col-lg") }}
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-flag"></i> Suivi</div>
+    <div class="row g-3">
+      {{ field(form.status, "col-md-6") }}
+      {{ field(form.priority, "col-md-6") }}
+      {{ field(form.notes, "col-12", "Contexte, ressenti, points à préparer…", rows=4) }}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a href="{{ url_for('applications.detail', application_id=application.id) if application else url_for('applications.index') }}" class="btn btn-light">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> {{ 'Enregistrer les modifications' if application else 'Ajouter la candidature' }}</button>
+  </div>
+</form>
+{% endblock %}

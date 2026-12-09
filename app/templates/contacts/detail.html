@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import status_badge, delete_form %}
+{% block title %}{{ contact.full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="detail-hero">
+    <span class="avatar avatar-lg">{{ contact.initials }}</span>
+    <div>
+      <a href="{{ url_for('contacts.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Contacts</a>
+      <h2 class="mt-1">{{ contact.full_name }}</h2>
+      <p>{{ contact.position or 'Poste non renseigné' }} · <a href="{{ url_for('companies.detail', company_id=contact.company.id) }}">{{ contact.company.name }}</a></p>
+    </div>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <a href="{{ url_for('contacts.edit', contact_id=contact.id) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    {{ delete_form(url_for('contacts.delete', contact_id=contact.id), 'Supprimer le contact « ' ~ contact.full_name ~ ' » ? Il sera détaché des candidatures associées.') }}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Coordonnées</h5></div>
+      <div class="ct-card-body">
+        <dl class="detail-list" style="grid-template-columns:1fr 1fr">
+          <div><dt>E-mail</dt><dd>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</dd></div>
+          <div><dt>Téléphone</dt><dd>{{ contact.phone or '—' }}</dd></div>
+          <div><dt>LinkedIn</dt><dd>{% if contact.linkedin_url %}<a href="{{ contact.linkedin_url }}" target="_blank" rel="noopener noreferrer nofollow">Voir le profil <i class="bi bi-box-arrow-up-right"></i></a>{% else %}—{% endif %}</dd></div>
+          <div><dt>Entreprise</dt><dd>{{ contact.company.name }}</dd></div>
+          <div><dt>Premier contact</dt><dd>{{ contact.first_contact_date|date_fr }}</dd></div>
+          <div><dt>Dernier contact</dt><dd>{{ contact.last_contact_date|date_fr }}</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="ct-card">
+      <div class="ct-card-header"><h5>Notes personnelles</h5></div>
+      <div class="ct-card-body">{% if contact.notes %}<div class="prose">{{ contact.notes }}</div>{% else %}<p class="text-secondary mb-0">Aucune note.</p>{% endif %}</div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="ct-card">
+      <div class="ct-card-header"><h5>Candidatures liées</h5></div>
+      {% if applications %}
+      <ul class="list-widget">
+        {% for a in applications %}
+        <li>
+          <div class="lw-main">
+            <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="lw-title">{{ a.job_title }}</a>
+            <span class="lw-sub">{{ a.contract_label }} · candidature le {{ a.application_date|date_fr }}</span>
+          </div>
+          {{ status_badge(a.status) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-inline"><i class="bi bi-briefcase"></i>Aucune candidature liée à ce contact.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

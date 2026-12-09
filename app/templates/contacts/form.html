@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% block title %}{{ 'Modifier le contact' if contact else 'Nouveau contact' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('contacts.detail', contact_id=contact.id) if contact else url_for('contacts.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Retour</a>
+    <h2 class="mt-1">{{ 'Modifier le contact' if contact else 'Nouveau contact' }}</h2>
+    <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
+  </div>
+</div>
+
+{% if form.company_id.choices|length <= 1 %}
+<div class="ct-card ct-card-body mb-3 d-flex flex-wrap align-items-center gap-3">
+  <i class="bi bi-info-circle fs-4 text-primary"></i>
+  <div class="flex-grow-1">Un contact est rattaché à une entreprise. Créez d'abord l'entreprise.</div>
+  <a href="{{ url_for('companies.create') }}" class="btn btn-primary"><i class="bi bi-building-add"></i> Ajouter une entreprise</a>
+</div>
+{% endif %}
+
+<form method="post" class="ct-card needs-validation" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-person"></i> Identité</div>
+    <div class="row g-3">
+      {{ field(form.full_name, "col-md-6", "Prénom Nom", maxlength=120) }}
+      {{ field(form.position, "col-md-6", "Ex. Talent Acquisition Manager") }}
+      {{ field(form.company_id, "col-md-6") }}
+    </div>
+  </div>
+  <div class="form-section">
+    <div class="form-section-title"><i class="bi bi-chat-dots"></i> Coordonnées et suivi</div>
+    <div class="row g-3">
+      {{ field(form.email, "col-md-6", "prenom.nom@entreprise.com") }}
+      {{ field(form.phone, "col-md-6", "+33 6 12 34 56 78") }}
+      {{ field(form.linkedin_url, "col-12", "https://www.linkedin.com/in/…", type="url") }}
+      {{ field(form.first_contact_date, "col-md-6") }}
+      {{ field(form.last_contact_date, "col-md-6") }}
+      {{ field(form.notes, "col-12", "Contexte de la rencontre, sujets abordés…", rows=4) }}
+    </div>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('contacts.detail', contact_id=contact.id) if contact else url_for('contacts.index') }}" class="btn btn-light">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

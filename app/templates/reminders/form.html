@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field, delete_form %}
+{% block title %}{{ 'Modifier le rappel' if reminder else 'Nouveau rappel' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="{{ url_for('reminders.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Relances</a>
+    <h2 class="mt-1">{{ 'Modifier le rappel' if reminder else 'Nouveau rappel' }}</h2>
+    <p>Les rappels apparaissent dans le calendrier et dans la cloche de notifications.</p>
+  </div>
+  {% if reminder %}
+  <div class="page-actions d-flex gap-2">
+    <form method="post" action="{{ url_for('reminders.toggle', reminder_id=reminder.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-light"><i class="bi {{ 'bi-arrow-counterclockwise' if reminder.is_completed else 'bi-check2-circle' }}"></i> {{ 'Réactiver' if reminder.is_completed else 'Marquer comme terminé' }}</button>
+    </form>
+    {{ delete_form(url_for('reminders.delete', reminder_id=reminder.id), 'Supprimer ce rappel ?') }}
+  </div>
+  {% endif %}
+</div>
+
+<form method="post" class="ct-card needs-validation" novalidate style="max-width: 820px">
+  {{ form.hidden_tag() }}
+  <div class="form-section">
+    <div class="row g-3">
+      {{ field(form.title, "col-12", "Ex. Relancer la recruteuse par e-mail", maxlength=200) }}
+      {{ field(form.reminder_type, "col-md-6") }}
+      {{ field(form.reminder_date, "col-md-6") }}
+      {{ field(form.application_id, "col-12") }}
+      {{ field(form.description, "col-12", "Détails, points à aborder…", rows=4) }}
+      {% if reminder %}{{ field(form.is_completed, "col-12") }}{% endif %}
+    </div>
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('reminders.index') }}" class="btn btn-light">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

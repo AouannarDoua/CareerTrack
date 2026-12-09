@@ -1,0 +1,122 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import status_badge, priority_badge, company_logo, delete_form %}
+{% block title %}{{ application.job_title }}{% endblock %}
+
+{% block content %}
+{% set a = application %}
+<div class="page-header">
+  <div class="detail-hero">
+    {{ company_logo(a.company, 'lg') }}
+    <div>
+      <a href="{{ url_for('applications.index') }}" class="small text-secondary"><i class="bi bi-arrow-left"></i> Mes candidatures</a>
+      <h2 class="mt-1">{{ a.job_title }}</h2>
+      <p class="d-flex flex-wrap align-items-center gap-2 mt-2">
+        <a href="{{ url_for('companies.detail', company_id=a.company.id) }}" class="fw-semibold">{{ a.company.name }}</a>
+        <span class="text-secondary">·</span> {{ status_badge(a.status) }} {{ priority_badge(a.priority) }}
+        <span class="chip">{{ a.contract_label }}</span>
+      </p>
+    </div>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <a href="{{ url_for('reminders.create', application_id=a.id, type='follow_up') }}" class="btn btn-light"><i class="bi bi-alarm"></i> Rappel</a>
+    <a href="{{ url_for('applications.edit', application_id=a.id) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+    {{ delete_form(url_for('applications.delete', application_id=a.id), 'Supprimer définitivement cette candidature ? Les rappels associés seront conservés mais détachés.') }}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Informations sur l'offre</h5></div>
+      <div class="ct-card-body">
+        <dl class="detail-list">
+          <div><dt>Domaine</dt><dd>{{ a.domain_label }}</dd></div>
+          <div><dt>Type de contrat</dt><dd>{{ a.contract_label }}</dd></div>
+          <div><dt>Mode de travail</dt><dd>{{ a.work_mode_label }}</dd></div>
+          <div><dt>Localisation</dt><dd>{{ [a.city, a.country]|select|join(', ') or '—' }}</dd></div>
+          <div><dt>Source</dt><dd>{{ a.source_label }}</dd></div>
+          <div><dt>Contact</dt><dd>{% if a.contact %}<a href="{{ url_for('contacts.detail', contact_id=a.contact.id) }}">{{ a.contact.full_name }}</a>{% else %}—{% endif %}</dd></div>
+          <div class="grid-span"><dt>Lien de l'offre</dt><dd>{% if a.offer_url %}<a href="{{ a.offer_url }}" target="_blank" rel="noopener noreferrer nofollow">Ouvrir l'offre <i class="bi bi-box-arrow-up-right"></i></a>{% else %}—{% endif %}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Description de l'offre</h5></div>
+      <div class="ct-card-body">
+        {% if a.description %}<div class="prose">{{ a.description }}</div>{% else %}<p class="text-secondary mb-0">Aucune description renseignée.</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="ct-card">
+      <div class="ct-card-header"><h5>Notes personnelles</h5></div>
+      <div class="ct-card-body">
+        {% if a.notes %}<div class="prose">{{ a.notes }}</div>{% else %}<p class="text-secondary mb-0">Aucune note.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Statut</h5></div>
+      <div class="ct-card-body">
+        <form method="post" action="{{ url_for('applications.change_status', application_id=a.id) }}" class="d-flex gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <select name="status" class="form-select" aria-label="Nouveau statut">
+            {% for key, label in C.APPLICATION_STATUSES.items() %}<option value="{{ key }}" {{ 'selected' if a.status == key }}>{{ label }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary">Mettre à jour</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Chronologie</h5></div>
+      <div class="ct-card-body">
+        <ul class="timeline">
+          {% set steps = [
+            ("Publication", a.publication_date, "#94A3B8"),
+            ("Candidature", a.application_date, "#4F46E5"),
+            ("Date limite", a.deadline, "#EF4444"),
+            ("Entretien", a.interview_date, "#0EA5E9"),
+            ("Relance", a.follow_up_date, "#F59E0B"),
+          ] %}
+          {% for label, value, color in steps %}
+          <li>
+            <span class="tl-dot" style="background: {{ color if value else 'var(--ct-border-strong)' }}"></span>
+            <div class="small text-secondary">{{ label }}</div>
+            <div class="fw-semibold">{{ value|datetime_fr if label == 'Entretien' else value|date_fr }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="ct-card mb-3">
+      <div class="ct-card-header"><h5>Rappels associés</h5><a href="{{ url_for('reminders.create', application_id=a.id) }}" class="small">Ajouter</a></div>
+      {% if reminders %}
+      <ul class="list-widget">
+        {% for r in reminders %}
+        <li data-reminder-item class="{{ 'completed' if r.is_completed }}">
+          <span class="type-dot" style="background: {{ r.color }}"></span>
+          <div class="lw-main">
+            <a href="{{ url_for('reminders.edit', reminder_id=r.id) }}" class="lw-title reminder-title">{{ r.title }}</a>
+            <span class="lw-sub">{{ r.type_label }} · {{ r.reminder_date|datetime_fr }}</span>
+          </div>
+          <button type="button" class="reminder-check" data-reminder-toggle data-url="{{ url_for('api.complete_reminder', reminder_id=r.id) }}" aria-label="Basculer l'état du rappel"><i class="bi bi-check"></i></button>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-inline"><i class="bi bi-bell-slash"></i>Aucun rappel pour cette candidature.</div>
+      {% endif %}
+    </div>
+
+    <div class="ct-card ct-card-body small text-secondary">
+      <div><i class="bi bi-plus-circle me-1"></i> Créée le {{ a.created_at|datetime_fr }}</div>
+      <div class="mt-1"><i class="bi bi-pencil me-1"></i> Modifiée le {{ a.updated_at|datetime_fr }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

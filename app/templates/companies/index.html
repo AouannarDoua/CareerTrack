@@ -1,0 +1,81 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import company_logo, empty_state, delete_form %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Entreprises{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Entreprises</h2>
+    <p>Les organisations auprès desquelles vous postulez.</p>
+  </div>
+  <div class="page-actions d-flex gap-2">
+    <a href="{{ url_for('companies.create') }}" class="btn btn-primary"><i class="bi bi-building-add"></i> Ajouter une entreprise</a>
+  </div>
+</div>
+
+<div class="ct-card">
+  <form method="get" class="filters-bar" data-autosubmit role="search">
+    <div class="input-icon search-input">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ args.get('q', '') }}" class="form-control" placeholder="Rechercher par nom, secteur ou ville…" aria-label="Rechercher">
+    </div>
+    <select name="sector" class="form-select" aria-label="Secteur">
+      <option value="">Tous les secteurs</option>
+      {% for s in sectors %}<option value="{{ s }}" {{ 'selected' if args.get('sector') == s }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="country" class="form-select" aria-label="Pays">
+      <option value="">Tous les pays</option>
+      {% for c in countries %}<option value="{{ c }}" {{ 'selected' if args.get('country') == c }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="sort" class="form-select" aria-label="Trier">
+      <option value="name" {{ 'selected' if sort == 'name' }}>Tri : Nom (A-Z)</option>
+      <option value="recent" {{ 'selected' if sort == 'recent' }}>Tri : Plus récentes</option>
+      <option value="applications" {{ 'selected' if sort == 'applications' }}>Tri : Nombre de candidatures</option>
+    </select>
+    <button type="submit" class="btn btn-soft-primary"><i class="bi bi-funnel"></i> Filtrer</button>
+    {% if args %}<a href="{{ url_for('companies.index') }}" class="btn btn-light"><i class="bi bi-x-lg"></i> Réinitialiser</a>{% endif %}
+  </form>
+
+  {% if rows %}
+  <div class="ct-table-wrap">
+    <table class="ct-table ct-table-responsive-cards">
+      <thead><tr><th>Entreprise</th><th>Secteur</th><th>Localisation</th><th>Candidatures</th><th>Contacts</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for company, app_count, contact_count in rows %}
+        <tr data-href="{{ url_for('companies.detail', company_id=company.id) }}">
+          <td class="td-main">
+            <div class="d-flex align-items-center gap-3">
+              {{ company_logo(company) }}
+              <div>
+                <a href="{{ url_for('companies.detail', company_id=company.id) }}" class="cell-title d-block">{{ company.name }}</a>
+                {% if company.website %}<span class="cell-sub">{{ company.website.replace('https://', '').replace('http://', '').rstrip('/') }}</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td data-label="Secteur">{% if company.sector %}<span class="chip">{{ company.sector }}</span>{% else %}—{% endif %}</td>
+          <td data-label="Localisation">{{ [company.city, company.country]|select|join(', ') or '—' }}</td>
+          <td data-label="Candidatures"><span class="fw-semibold">{{ app_count }}</span></td>
+          <td data-label="Contacts">{{ contact_count }}</td>
+          <td data-label="Actions" class="text-end text-nowrap">
+            <a href="{{ url_for('applications.create', company_id=company.id) }}" class="btn btn-light btn-icon" title="Nouvelle candidature" aria-label="Nouvelle candidature"><i class="bi bi-file-earmark-plus"></i></a>
+            <a href="{{ url_for('companies.edit', company_id=company.id) }}" class="btn btn-light btn-icon" title="Modifier" aria-label="Modifier"><i class="bi bi-pencil"></i></a>
+            {% if app_count or contact_count %}
+              <button type="button" class="btn btn-soft-danger btn-icon" disabled title="Suppression impossible : entreprise liée à des candidatures ou contacts"><i class="bi bi-lock"></i></button>
+            {% else %}
+              {{ delete_form(url_for('companies.delete', company_id=company.id), 'Supprimer l\'entreprise « ' ~ company.name ~ ' » ?', label='', css='btn btn-soft-danger btn-icon') }}
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, "entreprises") }}
+  {% elif args.get('q') or args.get('sector') or args.get('country') %}
+    {{ empty_state('empty-search.svg', 'Aucun résultat', 'Aucune entreprise ne correspond à votre recherche.', url_for('companies.index'), 'Réinitialiser', 'bi-arrow-counterclockwise') }}
+  {% else %}
+    {{ empty_state('empty-companies.svg', 'Aucune entreprise enregistrée', 'Ajoutez les entreprises qui vous intéressent pour y rattacher candidatures et contacts.', url_for('companies.create'), 'Ajouter une entreprise', 'bi-building-add') }}
+  {% endif %}
+</div>
+{% endblock %}

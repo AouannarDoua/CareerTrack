@@ -1,0 +1,114 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import status_badge, priority_badge, company_logo, empty_state, delete_form %}
+{% from "components/pagination.html" import render_pagination %}
+{% block title %}Mes candidatures{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Mes candidatures</h2>
+    <p>{{ total_count }} candidature{{ 's' if total_count > 1 }} au total · recherche, filtres et tri.</p>
+  </div>
+  <div class="page-actions d-flex flex-wrap gap-2">
+    <div class="segmented">
+      <a href="{{ url_for('applications.index') }}" class="active"><i class="bi bi-table"></i> Tableau</a>
+      <a href="{{ url_for('applications.kanban') }}"><i class="bi bi-kanban"></i> Kanban</a>
+    </div>
+    <div class="dropdown">
+      <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-download"></i> Exporter</button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="{{ url_for('applications.export_csv_file') }}"><i class="bi bi-filetype-csv"></i> Export CSV</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('applications.export_xlsx_file') }}"><i class="bi bi-file-earmark-excel"></i> Export Excel (.xlsx)</a></li>
+      </ul>
+    </div>
+    <a href="{{ url_for('applications.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Ajouter</a>
+  </div>
+</div>
+
+<div class="ct-card">
+  <form method="get" class="filters-bar" data-autosubmit role="search">
+    <div class="input-icon search-input">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" value="{{ args.get('q', '') }}" class="form-control" placeholder="Rechercher un poste, une entreprise, une ville…" aria-label="Rechercher">
+    </div>
+    <select name="status" class="form-select" aria-label="Statut">
+      <option value="">Tous les statuts</option>
+      {% for key, label in C.APPLICATION_STATUSES.items() %}<option value="{{ key }}" {{ 'selected' if args.get('status') == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="domain" class="form-select" aria-label="Domaine">
+      <option value="">Tous les domaines</option>
+      {% for key, label in C.DOMAINS.items() %}<option value="{{ key }}" {{ 'selected' if args.get('domain') == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="contract_type" class="form-select" aria-label="Contrat">
+      <option value="">Tous les contrats</option>
+      {% for key, label in C.CONTRACT_TYPES.items() %}<option value="{{ key }}" {{ 'selected' if args.get('contract_type') == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="priority" class="form-select" aria-label="Priorité">
+      <option value="">Toutes priorités</option>
+      {% for key, label in C.PRIORITIES.items() %}<option value="{{ key }}" {{ 'selected' if args.get('priority') == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="company_id" class="form-select" aria-label="Entreprise">
+      <option value="">Toutes les entreprises</option>
+      {% for c in companies %}<option value="{{ c.id }}" {{ 'selected' if args.get('company_id') == c.id|string }}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="sort" class="form-select" aria-label="Trier">
+      {% for key, label in sorts.items() %}<option value="{{ key }}" {{ 'selected' if sort == key }}>Tri : {{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-soft-primary"><i class="bi bi-funnel"></i> Filtrer</button>
+    {% if args %}<a href="{{ url_for('applications.index') }}" class="btn btn-light"><i class="bi bi-x-lg"></i> Réinitialiser</a>{% endif %}
+  </form>
+
+  {% if applications %}
+  <div class="ct-table-wrap">
+    <table class="ct-table ct-table-responsive-cards">
+      <thead>
+        <tr>
+          <th>Poste</th><th>Domaine</th><th>Contrat</th><th>Candidature</th><th>Date limite</th><th>Priorité</th><th>Statut</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in applications %}
+        <tr data-href="{{ url_for('applications.detail', application_id=a.id) }}">
+          <td class="td-main">
+            <div class="d-flex align-items-center gap-3">
+              {{ company_logo(a.company) }}
+              <div class="min-w-0">
+                <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="cell-title d-block">{{ a.job_title }}</a>
+                <span class="cell-sub">{{ a.company.name }}{% if a.city %} · {{ a.city }}{% endif %} · {{ a.work_mode_label }}</span>
+              </div>
+            </div>
+          </td>
+          <td data-label="Domaine"><span class="chip">{{ a.domain_label }}</span></td>
+          <td data-label="Contrat">{{ a.contract_label }}</td>
+          <td data-label="Candidature">{{ a.application_date|date_fr }}</td>
+          <td data-label="Date limite">
+            {% if a.deadline %}
+              <span class="{{ 'text-danger fw-semibold' if a.deadline < now.date() and a.status == 'to_apply' }}">{{ a.deadline|date_fr }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td data-label="Priorité">{{ priority_badge(a.priority) }}</td>
+          <td data-label="Statut">
+            <select class="form-select form-select-sm quick-status" data-quick-status
+                    data-url="{{ url_for('api.update_status', application_id=a.id) }}" aria-label="Modifier le statut">
+              {% for key, label in C.APPLICATION_STATUSES.items() %}
+                <option value="{{ key }}" data-color="{{ C.STATUS_COLORS[key] }}" {{ 'selected' if a.status == key }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </td>
+          <td data-label="Actions" class="text-end text-nowrap">
+            <a href="{{ url_for('applications.edit', application_id=a.id) }}" class="btn btn-light btn-icon" title="Modifier" aria-label="Modifier"><i class="bi bi-pencil"></i></a>
+            {{ delete_form(url_for('applications.delete', application_id=a.id), 'Supprimer la candidature « ' ~ a.job_title ~ ' » chez ' ~ a.company.name ~ ' ? Cette action est irréversible.', label='', css='btn btn-soft-danger btn-icon') }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ render_pagination(pagination, "candidatures") }}
+  {% elif total_count %}
+    {{ empty_state('empty-search.svg', 'Aucun résultat', 'Aucune candidature ne correspond à vos critères. Modifiez la recherche ou réinitialisez les filtres.', url_for('applications.index'), 'Réinitialiser les filtres', 'bi-arrow-counterclockwise') }}
+  {% else %}
+    {{ empty_state('empty-applications.svg', 'Aucune candidature pour le moment', 'Commencez par enregistrer une offre repérée ou une candidature déjà envoyée.', url_for('applications.create'), 'Ajouter une candidature') }}
+  {% endif %}
+</div>
+{% endblock %}

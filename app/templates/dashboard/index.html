@@ -1,0 +1,216 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import status_badge, priority_badge, company_logo, empty_state %}
+{% block title %}Dashboard{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="welcome-card">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
+    <div>
+      {% set hour = now.hour %}
+      <h2>{{ 'Bonsoir' if hour >= 18 else 'Bonjour' }}, {{ current_user.first_name }} 👋</h2>
+      <p>
+        {% if stats.total %}
+          Vous suivez <strong>{{ stats.total }}</strong> candidature{{ 's' if stats.total > 1 }}
+          {% if stats.interviews %}dont <strong>{{ stats.interviews }}</strong> avec entretien{% endif %}.
+          Taux de réponse actuel : <strong>{{ stats.response_rate }} %</strong>.
+        {% else %}
+          Bienvenue sur CareerTrack ! Ajoutez votre première entreprise puis votre première candidature.
+        {% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('applications.create') }}" class="btn btn-light"><i class="bi bi-plus-lg"></i> Candidature</a>
+      <a href="{{ url_for('applications.kanban') }}" class="btn btn-light"><i class="bi bi-kanban"></i> Kanban</a>
+    </div>
+  </div>
+</section>
+
+{% set cards = [
+  ("Total candidatures", stats.total, "bi-briefcase", "#4F46E5", "Toutes vos candidatures", url_for('applications.index')),
+  ("À postuler", stats.to_apply, "bi-bookmark", "#94A3B8", "Offres repérées", url_for('applications.index', status='to_apply')),
+  ("Envoyées", stats.applied, "bi-send", "#6366F1", "En attente de retour", url_for('applications.index', status='applied')),
+  ("En cours", stats.in_progress, "bi-hourglass-split", "#818CF8", "Traitement, entretien, test", url_for('applications.kanban')),
+  ("Entretiens", stats.interviews, "bi-people", "#0EA5E9", "Entretiens obtenus", url_for('calendar.index')),
+  ("Acceptées", stats.accepted, "bi-trophy", "#10B981", "Offres décrochées", url_for('applications.index', status='accepted')),
+  ("Refusées", stats.rejected, "bi-x-octagon", "#EF4444", "Réponses négatives", url_for('applications.index', status='rejected')),
+  ("Sans réponse", stats.no_response, "bi-question-circle", "#F59E0B", "À relancer", url_for('applications.index', status='no_response')),
+] %}
+<div class="stat-grid">
+  {% for label, value, icon, color, foot, link in cards %}
+  <a href="{{ link }}" class="ct-card hoverable stat-card text-reset" style="--sc: {{ color }}">
+    <div class="stat-top"><span class="stat-label">{{ label }}</span><span class="stat-icon"><i class="bi {{ icon }}"></i></span></div>
+    <div class="stat-value">{{ value }}</div>
+    <div class="stat-foot">{{ foot }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="ct-card rate-card d-flex align-items-center gap-3 h-100">
+      <div class="rate-ring" style="--value: {{ stats.response_rate }}; --color: #4F46E5"><span>{{ stats.response_rate }}%</span></div>
+      <div>
+        <h6 class="mb-1">Taux de réponse</h6>
+        <p class="text-secondary small mb-0">{{ stats.responded }} réponse(s) sur {{ stats.submitted }} candidature(s) envoyée(s).</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="ct-card rate-card d-flex align-items-center gap-3 h-100">
+      <div class="rate-ring" style="--value: {{ stats.acceptance_rate }}; --color: #10B981"><span>{{ stats.acceptance_rate }}%</span></div>
+      <div>
+        <h6 class="mb-1">Taux d'acceptation</h6>
+        <p class="text-secondary small mb-0">{{ stats.accepted }} acceptation(s) sur {{ stats.submitted }} candidature(s) envoyée(s).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div data-stats-url="{{ url_for('api.stats') }}" data-page="dashboard">
+  <div class="row g-3 mb-3">
+    <div class="col-xl-5">
+      <div class="ct-card chart-card h-100">
+        <div class="ct-card-header"><h5><i class="bi bi-pie-chart text-primary me-2"></i>Répartition par statut</h5></div>
+        <div class="ct-card-body"><div class="chart-box"><canvas id="chartStatus" aria-label="Répartition par statut"></canvas><div class="chart-empty"><i class="bi bi-pie-chart"></i>Aucune donnée pour le moment</div></div></div>
+      </div>
+    </div>
+    <div class="col-xl-7">
+      <div class="ct-card chart-card h-100">
+        <div class="ct-card-header"><h5><i class="bi bi-bar-chart text-primary me-2"></i>Candidatures par mois</h5></div>
+        <div class="ct-card-body"><div class="chart-box"><canvas id="chartMonthly" aria-label="Candidatures par mois"></canvas><div class="chart-empty"><i class="bi bi-bar-chart"></i>Aucune donnée pour le moment</div></div></div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="ct-card chart-card h-100">
+        <div class="ct-card-header"><h5><i class="bi bi-diagram-3 text-primary me-2"></i>Candidatures par domaine</h5></div>
+        <div class="ct-card-body"><div class="chart-box"><canvas id="chartDomain" aria-label="Candidatures par domaine"></canvas><div class="chart-empty"><i class="bi bi-diagram-3"></i>Aucune donnée pour le moment</div></div></div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="ct-card chart-card h-100">
+        <div class="ct-card-header"><h5><i class="bi bi-graph-up text-primary me-2"></i>Évolution des candidatures</h5></div>
+        <div class="ct-card-body"><div class="chart-box"><canvas id="chartEvolution" aria-label="Évolution des candidatures"></canvas><div class="chart-empty"><i class="bi bi-graph-up"></i>Aucune donnée pour le moment</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-6">
+    <div class="ct-card h-100">
+      <div class="ct-card-header"><h5><i class="bi bi-clock-history text-primary me-2"></i>Dernières candidatures</h5><a href="{{ url_for('applications.index') }}" class="small">Tout voir</a></div>
+      {% if lists.latest %}
+      <ul class="list-widget">
+        {% for a in lists.latest %}
+        <li>
+          {{ company_logo(a.company, 'sm') }}
+          <div class="lw-main">
+            <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="lw-title">{{ a.job_title }}</a>
+            <span class="lw-sub">{{ a.company.name }} · {{ a.domain_label }}</span>
+          </div>
+          {{ status_badge(a.status) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        {{ empty_state('empty-applications.svg', 'Aucune candidature', 'Ajoutez votre première candidature pour commencer le suivi.', url_for('applications.create'), 'Ajouter une candidature') }}
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="ct-card h-100">
+      <div class="ct-card-header"><h5><i class="bi bi-people text-primary me-2"></i>Prochains entretiens</h5><a href="{{ url_for('calendar.index') }}" class="small">Calendrier</a></div>
+      {% if lists.interviews %}
+      <ul class="list-widget">
+        {% for a in lists.interviews %}
+        <li>
+          <div class="date-pill"><span class="d">{{ a.interview_date.day }}</span><span class="m">{{ (a.interview_date|date_fr).split(' ')[1] }}</span></div>
+          <div class="lw-main">
+            <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="lw-title">{{ a.job_title }}</a>
+            <span class="lw-sub">{{ a.company.name }} · {{ '%02d:%02d'|format(a.interview_date.hour, a.interview_date.minute) }}</span>
+          </div>
+          {{ status_badge(a.status) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <div class="empty-inline"><i class="bi bi-calendar-x"></i>Aucun entretien planifié.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="ct-card h-100">
+      <div class="ct-card-header"><h5><i class="bi bi-arrow-repeat text-primary me-2"></i>Prochaines relances</h5><a href="{{ url_for('reminders.index') }}" class="small">Relances</a></div>
+      {% if lists.follow_ups or lists.application_follow_ups %}
+      <ul class="list-widget">
+        {% for r in lists.follow_ups %}
+        <li data-reminder-item class="{{ 'completed' if r.is_completed }}">
+          <div class="date-pill {{ 'danger' if r.is_overdue else 'warning' }}"><span class="d">{{ r.reminder_date.day }}</span><span class="m">{{ (r.reminder_date|date_fr).split(' ')[1] }}</span></div>
+          <div class="lw-main">
+            <a href="{{ url_for('reminders.edit', reminder_id=r.id) }}" class="lw-title">{{ r.title }}</a>
+            <span class="lw-sub">{% if r.is_overdue %}<span class="overdue-label">En retard</span> · {% endif %}{{ r.reminder_date|datetime_fr }}</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-soft-primary" data-reminder-toggle data-reload="true" data-url="{{ url_for('api.complete_reminder', reminder_id=r.id) }}" title="Marquer comme terminé"><i class="bi bi-check2"></i></button>
+        </li>
+        {% endfor %}
+        {% for a in lists.application_follow_ups %}
+        <li>
+          <div class="date-pill warning"><span class="d">{{ a.follow_up_date.day }}</span><span class="m">{{ (a.follow_up_date|date_fr).split(' ')[1] }}</span></div>
+          <div class="lw-main">
+            <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="lw-title">Relancer {{ a.company.name }}</a>
+            <span class="lw-sub">{{ a.job_title }}</span>
+          </div>
+          {{ status_badge(a.status) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <div class="empty-inline"><i class="bi bi-check2-circle"></i>Aucune relance prévue.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="ct-card h-100">
+      <div class="ct-card-header"><h5><i class="bi bi-hourglass-bottom text-primary me-2"></i>Dates limites proches</h5><span class="small text-secondary">21 prochains jours</span></div>
+      {% if lists.deadlines %}
+      <ul class="list-widget">
+        {% for a in lists.deadlines %}
+        {% set days_left = (a.deadline - lists.today).days %}
+        <li>
+          <div class="date-pill {{ 'danger' if days_left <= 3 else 'warning' }}"><span class="d">{{ a.deadline.day }}</span><span class="m">{{ (a.deadline|date_fr).split(' ')[1] }}</span></div>
+          <div class="lw-main">
+            <a href="{{ url_for('applications.detail', application_id=a.id) }}" class="lw-title">{{ a.job_title }}</a>
+            <span class="lw-sub">{{ a.company.name }} · {% if days_left == 0 %}aujourd'hui{% else %}dans {{ days_left }} jour{{ 's' if days_left > 1 }}{% endif %}</span>
+          </div>
+          {{ priority_badge(a.priority) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <div class="empty-inline"><i class="bi bi-calendar-check"></i>Aucune date limite imminente.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ct-card">
+  <div class="ct-card-header"><h5><i class="bi bi-lightning-charge text-primary me-2"></i>Accès rapide</h5></div>
+  <div class="ct-card-body">
+    <div class="quick-actions">
+      <a href="{{ url_for('applications.create') }}" class="quick-action"><i class="bi bi-file-earmark-plus"></i>Nouvelle candidature</a>
+      <a href="{{ url_for('companies.create') }}" class="quick-action"><i class="bi bi-building-add"></i>Nouvelle entreprise</a>
+      <a href="{{ url_for('contacts.create') }}" class="quick-action"><i class="bi bi-person-plus"></i>Nouveau contact</a>
+      <a href="{{ url_for('reminders.create') }}" class="quick-action"><i class="bi bi-alarm"></i>Nouveau rappel</a>
+      <a href="{{ url_for('calendar.index') }}" class="quick-action"><i class="bi bi-calendar3"></i>Calendrier</a>
+      <a href="{{ url_for('applications.export_xlsx_file') }}" class="quick-action"><i class="bi bi-file-earmark-excel"></i>Export Excel</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

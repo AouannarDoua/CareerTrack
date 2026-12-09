@@ -1,0 +1,71 @@
+/* =========================================================================
+   CareerTrack — responsive rules (tablet & smartphone)
+   ========================================================================= */
+@media (max-width: 1199.98px) {
+  .preview-window { transform: none; }
+}
+
+@media (max-width: 991.98px) {
+  .sidebar { transform: translateX(-100%); width: var(--ct-sidebar-width) !important; box-shadow: var(--ct-shadow-lg); }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  body.sidebar-open .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 1035; background: rgba(15, 23, 42, 0.45); animation: fadeIn 0.2s ease; }
+  .main-wrapper, body.sidebar-collapsed .main-wrapper { margin-left: 0; }
+  body.sidebar-collapsed .sidebar .ct-logo-text,
+  body.sidebar-collapsed .sidebar .sidebar-text,
+  body.sidebar-collapsed .sidebar .sidebar-section { display: revert; }
+  body.sidebar-collapsed .sidebar-link { justify-content: flex-start; padding: 0.62rem 0.8rem; }
+  body.sidebar-collapsed .sidebar-header { justify-content: flex-start; padding: 0 1.25rem; }
+  .topbar { padding: 0 1rem; }
+  .page-content { padding: 1.25rem 1rem; }
+  .landing-hero { padding: 3.5rem 0 3rem; }
+  .section-padding { padding: 3.5rem 0; }
+}
+
+@media (max-width: 767.98px) {
+  body { font-size: 0.9rem; }
+  .page-header { align-items: stretch; }
+  .page-header .page-actions { width: 100%; }
+  .page-header .page-actions .btn { flex: 1; }
+  .filters-bar { padding: 0.85rem; }
+  .filters-bar .form-control, .filters-bar .form-select { flex: 1 1 45%; min-width: 0; }
+  .filters-bar .search-input { flex-basis: 100%; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  .stat-card .stat-value { font-size: 1.5rem; }
+  .welcome-card { padding: 1.35rem; }
+  .ct-table-responsive-cards thead { display: none; }
+  .ct-table-responsive-cards tbody tr { display: block; border-bottom: 1px solid var(--ct-border); padding: 0.6rem 0.4rem; }
+  .ct-table-responsive-cards tbody td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 0; padding: 0.35rem 0.75rem; text-align: right; }
+  .ct-table-responsive-cards tbody td::before { content: attr(data-label); font-size: 0.72rem; font-weight: 600; color: var(--ct-text-muted); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; }
+  .ct-table-responsive-cards tbody td.td-main { display: block; text-align: left; }
+  .ct-table-responsive-cards tbody td.td-main::before { display: none; }
+  .form-section { padding: 1.1rem; }
+  .form-actions { padding: 1rem 1.1rem; }
+  .form-actions .btn { flex: 1; }
+  .kanban-board { grid-auto-columns: 85%; }
+  .kanban-column { max-height: none; }
+  .fc .fc-toolbar { flex-direction: column; gap: 0.6rem; }
+  .fc .fc-toolbar-title { font-size: 1.05rem; }
+  .preview-stats { grid-template-columns: repeat(2, 1fr); }
+  .topbar-title { font-size: 1rem; }
+  .avatar-btn .user-name { display: none; }
+  .toast-stack { left: 1rem; right: 1rem; }
+  .ct-toast { width: 100%; }
+  .chart-box { height: 250px; }
+}
+
+@media (max-width: 420px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .stat-card { padding: 0.9rem; }
+  .stat-card .stat-icon { width: 32px; height: 32px; }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  .sidebar, .topbar, .page-actions, .app-footer { display: none !important; }
+  .main-wrapper { margin: 0 !important; }
+}
