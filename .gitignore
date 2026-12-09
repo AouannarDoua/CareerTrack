@@ -27,3 +27,9 @@ Thumbs.db
 *.sqlite
 *.db
 exports/
+# Secrets and backup files
+.env.docker
+.env.docker.bak
+*.bak
+*.pem
+*.key
