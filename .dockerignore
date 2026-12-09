@@ -1,0 +1,43 @@
+# Secrets — never in the image
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.pem
+*.key
+
+# Version control / editors / OS
+.git
+.gitignore
+.gitattributes
+.vscode
+.idea
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python environments and caches
+venv
+.venv
+env
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Local data, logs, archives
+*.db
+*.sqlite
+*.log
+logs
+exports
+*.zip
+
+# Docker / docs not needed inside the image
+docker-compose*.yml
+nginx
+README*.md
+database

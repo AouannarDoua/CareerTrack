@@ -13,6 +13,7 @@ env/
 
 # Environment and secrets
 .env
+.env.docker
 *.env.local
 
 # Editors / OS
